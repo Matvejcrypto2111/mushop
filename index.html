@@ -661,7 +661,7 @@ async function openAdmin() {
   openSheet('admin');
   const s = sheet('admin');
   s.title.textContent = 'Управление';
-  s.actions.innerHTML = `<button class="link" data-act="ny">❄️ Новый год</button><button class="link" data-act="new">+ Добавить</button>`;
+  s.actions.innerHTML = `<button class="link" data-act="ny">❄️ Новый год </button><button class="link" data-act="new">+ Добавить</button>`;
   s.body.innerHTML = '<div class="empty"><span class="spin" style="display:inline-block;color:var(--muted)"></span></div>';
   try { await loadAdmin(); } catch (e) { s.body.innerHTML = `<div class="empty"><b>Не получилось загрузить</b>${esc(e.message)}</div>`; }
 }
