@@ -296,7 +296,7 @@ s{font-size:.75em;color:var(--muted);font-weight:500;text-shadow:none}em{font-si
 <div id="app">
   <header class="top">
     <div class="top-row">
-      <h1 id="shopName">Магазин</h1>
+      <h1 id="shopName">NICEshp</h1>
       <button class="icon-btn" id="adminBtn" aria-label="Управление товарами" hidden></button>
     </div>
     <label class="search"><span id="searchIcon"></span><input id="q" type="search" placeholder="Найти товар" enterkeyhint="search" autocomplete="off"></label>
@@ -371,7 +371,7 @@ const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В нали
 const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ'];
 
 const state = {
-  cfg: { shop_name: 'Магазин', currency: '₽', is_admin: false, can_order: true },
+  cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true },
   products: [], adminProducts: [], cart: loadCart(),
   cat: '', q: '', comment: '', loaded: false, failed: false, sending: false, done: null,
 };
@@ -399,7 +399,7 @@ const API_URL = 'https://cgk4kgfsvk.apps.bot-hosting.cloud';
 function showClosed() {
   if ($('#closed')) return;
   const el = document.createElement('div'); el.id = 'closed';
-  el.innerHTML = '<i>🎄</i><h2>Магазин временно закрыт</h2><p>Загляните чуть позже</p><button class="btn primary">Проверить снова</button>';
+  el.innerHTML = '<i>🎄</i><h2>Лавка временно прикрыта</h2><p>Загляните чуть позже</p><button class="btn primary">Проверить снова</button>';
   el.querySelector('button').onclick = () => location.reload();
   document.body.append(el);
 }
