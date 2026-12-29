@@ -649,6 +649,27 @@ body.ny .price{color:#f3eefb;text-shadow:0 0 10px rgba(194,59,255,.24)}
  .welcome-row .channel-copy strong{font-size:11.5px!important}
  .welcome-row .channel-icon{font-size:19px!important}
 }
+
+/* Multi-photo product gallery */
+.photo-manager{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.photo-thumb{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface-2)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb>span{position:absolute;left:6px;top:6px;background:rgba(12,13,18,.72);color:#fff;border-radius:7px;padding:2px 6px;font-size:10px}
+.photo-thumb-actions{position:absolute;bottom:5px;left:5px;right:5px;display:flex;justify-content:center;gap:4px}
+.photo-thumb-actions button{width:27px;height:27px;border-radius:8px;background:rgba(12,13,18,.78);color:#fff;font-size:16px;line-height:1}
+.photo-thumb-actions button:disabled{opacity:.3}
+.photo-thumb-actions button:last-child{background:rgba(190,55,80,.9)}
+.photo-add{width:100%;min-height:42px;border:1px dashed rgba(192,132,252,.42);background:rgba(139,92,246,.08);color:var(--text)}
+.photo-manager>small{font-size:11px;color:var(--muted)}
+.d-gallery{position:relative;touch-action:pan-y;overflow:hidden}
+.d-gallery .d-hero{margin:0}
+.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(12,13,18,.62);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.gallery-arrow.prev{left:10px}.gallery-arrow.next{right:10px}
+.gallery-count{position:absolute;right:11px;bottom:12px;padding:4px 9px;border-radius:20px;background:rgba(12,13,18,.66);color:#fff;font-size:11px;font-variant-numeric:tabular-nums}
+.gallery-dots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:5px;pointer-events:none}
+.gallery-dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.48)}
+.gallery-dots i.on{width:14px;border-radius:8px;background:#fff}
 </style>
 </head>
 <body>
@@ -805,7 +826,7 @@ function sendToSeller(o) {
   const url = `${base}?text=${encodeURIComponent(text)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
-const unpack = p => ({ ...p, photo: p.photo ? API_URL + p.photo : null, variants: p.variants || [] });
+const unpack = p => { const paths = p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); const photos = paths.map(x => x.startsWith('http') ? x : API_URL + x); return { ...p, photos, photo: photos[0] || null, variants: p.variants || [] }; };
 const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Сопротивление, Ω', 'Снюс/луп': 'Вкус', 'POD-системы': 'Цвет', 'Одноразки': 'Вкус', 'Никобустеры': 'Крепость, мг/%', 'Баки': 'Объём', 'АКБ': 'Цвет' };
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
 function maxQty(key) {
@@ -1084,17 +1105,26 @@ async function submitOrder() {
 }
 
 /* ───── карточка товара ───── */
-let detailId = null;
+let detailId = null, detailPhotoIndex = 0, detailTouchX = 0;
+function detailPhotos(p) { return p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); }
+function renderDetailGallery() {
+  const p = state.products.find(x => x.id === detailId), el = $('#dGallery'); if (!p || !el) return;
+  const photos = detailPhotos(p); detailPhotoIndex = Math.max(0, Math.min(detailPhotoIndex, photos.length - 1));
+  el.innerHTML = `<div class="d-hero">${phHTML({ ...p, photo: photos[detailPhotoIndex] || null })}</div>${photos.length > 1 ? `<button class="gallery-arrow prev" data-act="photo-prev" aria-label="Предыдущее фото">‹</button><button class="gallery-arrow next" data-act="photo-next" aria-label="Следующее фото">›</button><div class="gallery-count">${detailPhotoIndex+1} / ${photos.length}</div><div class="gallery-dots">${photos.map((_,i)=>`<i class="${i===detailPhotoIndex?'on':''}"></i>`).join('')}</div>` : ''}`;
+  el.ontouchstart = e => { detailTouchX = e.changedTouches[0].clientX; };
+  el.ontouchend = e => { const dx=e.changedTouches[0].clientX-detailTouchX; if(Math.abs(dx)>45) changeDetailPhoto(dx<0?1:-1); };
+}
+function changeDetailPhoto(delta) { const p=state.products.find(x=>x.id===detailId); if(!p) return; const n=detailPhotos(p).length; if(n<2) return; detailPhotoIndex=(detailPhotoIndex+delta+n)%n; renderDetailGallery(); }
 function openDetail(id) {
   const p = state.products.find(x => x.id === id); if (!p) return;
-  detailId = id;
+  detailId = id; detailPhotoIndex = 0;
   const s = sheet('detail');
   s.title.textContent = ''; s.actions.innerHTML = '';
-  s.body.innerHTML = `<div class="d-hero">${phHTML(p)}</div>
+  s.body.innerHTML = `<div class="d-gallery" id="dGallery"></div>
     <div class="d-body">${p.category ? `<span class="d-cat">${esc(p.category)}</span>` : ''}<h2>${esc(p.name)}</h2>
     <div class="d-price">${priceHTML(p)}</div>${p.stock === null ? '' : `<p>${stockText(p)}</p>`}<div id="opts"></div>${p.description ? `<p class="d-desc">${esc(p.description)}</p>` : ''}</div>`;
   s.body.scrollTop = 0;
-  renderOptions(); openSheet('detail');
+  renderDetailGallery(); renderOptions(); openSheet('detail');
 }
 function renderOptions() {
   const p = state.products.find(x => x.id === detailId); if (!p) return;
@@ -1134,9 +1164,8 @@ function renderAdmin() {
 }
 let formState = null;
 function photoBlock() {
-  const f = formState, src = f.preview || (!f.removePhoto && f.product && f.product.photo);
-  return `<div class="photo-pick ${src ? 'has' : ''}" data-act="pick" role="button" tabindex="0">${src ? `<img src="${esc(src)}" alt="">` : `${I.camera}<span>Добавить фото</span>`}</div>
-    ${src ? `<div class="photo-actions"><button class="link" data-act="pick">Заменить</button><button class="link danger" data-act="rmphoto">Убрать</button></div>` : ''}`;
+  const photos = formState?.photos || [];
+  return `<div class="photo-manager"><div class="photo-grid">${photos.map((p,i) => `<div class="photo-thumb"><img src="${esc(p.preview || p.url)}" alt="Фото ${i+1}"><span>${i+1}</span><div class="photo-thumb-actions"><button data-act="photoup" data-index="${i}" ${i===0?'disabled':''} aria-label="Выше">↑</button><button data-act="photodown" data-index="${i}" ${i===photos.length-1?'disabled':''} aria-label="Ниже">↓</button><button data-act="photoremove" data-index="${i}" aria-label="Удалить фото">×</button></div></div>`).join('')}</div><button class="btn photo-add" data-act="pick">${I.camera} Добавить фото</button><small>${photos.length} из 10 фотографий · первое фото будет на главной</small></div>`;
 }
 const varRow = (v = { n: '', q: '' }) => `<div class="vrow"><input class="vn" maxlength="60" placeholder="Название" value="${esc(v.n)}"><input class="vq" inputmode="numeric" placeholder="шт." value="${v.q}"><button data-act="delvar" aria-label="Удалить">✕</button></div>`;
 function syncVars() {
@@ -1146,12 +1175,12 @@ function syncVars() {
 }
 function openForm(id) {
   const product = id ? state.adminProducts.find(p => p.id === id) : null;
-  formState = { id, product, file: null, preview: null, removePhoto: false };
+  formState = { id, product, photos: (product?.photos || (product?.photo ? [product.photo] : [])).map(url => ({ url, existing: true })) };
   const p = product || { active: true };
   const s = sheet('form');
   s.title.textContent = id ? 'Изменить товар' : 'Новый товар';
   s.actions.innerHTML = '';
-  s.body.innerHTML = `<div id="photoBlock">${photoBlock()}</div><input type="file" id="fFile" accept="image/*" hidden>
+  s.body.innerHTML = `<div id="photoBlock">${photoBlock()}</div><input type="file" id="fFile" accept="image/*" multiple hidden>
     <div class="field"><label for="fName">Название</label><input id="fName" maxlength="120" value="${esc(p.name || '')}" placeholder="Название товара" autocomplete="off"></div>
     <div class="field"><label for="fPrice">Цена</label><div class="suffix"><input id="fPrice" inputmode="decimal" value="${p.price != null ? esc(String(p.price)) : ''}" placeholder="0" autocomplete="off"><i>${esc(state.cfg.currency)}</i></div></div>
     <div class="field"><label for="fCat">Категория (обязательно)</label><select id="fCat"><option value="">Выберите категорию</option>${CATEGORIES.map(c => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
@@ -1189,7 +1218,9 @@ async function saveForm() {
   fd.append('variants', JSON.stringify(vars)); fd.append('stock', stock || '-');
   fd.append('category', $('#fCat').value.trim()); fd.append('description', $('#fDesc').value.trim());
   fd.append('active', $('#fActive').checked ? 1 : 0);
-  if (f.file) fd.append('photo', f.file, 'photo.jpg'); else if (f.removePhoto) fd.append('remove_photo', 1);
+  const kept = f.photos.filter(p => p.existing).map(p => p.url.split('/').pop().split('?')[0]);
+  fd.append('photos_keep', JSON.stringify(kept));
+  f.photos.filter(p => !p.existing).forEach(p => fd.append('photos', p.file, 'photo.jpg'));
   const btn = $('#form .p-foot .btn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Сохраняем';
   try {
     await api(f.id ? `/api/products/${f.id}` : '/api/products', { method: f.id ? 'PUT' : 'POST', form: fd });
@@ -1222,6 +1253,8 @@ document.addEventListener('click', e => {
   if (act === 'inc') { { if ((state.cart[key] || 0) < maxQty(key)) fly(b); setQty(key, (state.cart[key] || 0) + 1); }; hap(); }
   else if (act === 'dec') { setQty(key, (state.cart[key] || 0) - 1); hap(); }
   else if (act === 'open') openDetail(id);
+  else if (act === 'photo-prev') changeDetailPhoto(-1);
+  else if (act === 'photo-next') changeDetailPhoto(1);
   else if (act === 'seller') { const u = state.cfg.seller_url; if (u) tg?.openTelegramLink ? tg.openTelegramLink(u) : window.open(u); }
   else if (act === 'addvar') $('#vars').insertAdjacentHTML('beforeend', varRow());
   else if (act === 'delvar') b.parentElement.remove();
@@ -1240,7 +1273,8 @@ document.addEventListener('click', e => {
   else if (act === 'toggle') toggleProduct(id);
   else if (act === 'del') removeProduct(id);
   else if (act === 'pick') { const i = $('#fFile'); if (i) i.click(); }
-  else if (act === 'rmphoto') { formState.file = null; formState.preview = null; formState.removePhoto = true; $('#photoBlock').innerHTML = photoBlock(); }
+  else if (act === 'photoremove') { const p = formState?.photos.splice(+b.dataset.index,1)[0]; if (p?.preview) URL.revokeObjectURL(p.preview); $('#photoBlock').innerHTML = photoBlock(); }
+  else if (act === 'photoup' || act === 'photodown') { const i=+b.dataset.index, j=i+(act==='photoup'?-1:1), a=formState?.photos; if(a && j>=0 && j<a.length){ [a[i],a[j]]=[a[j],a[i]]; $('#photoBlock').innerHTML=photoBlock(); } }
   else if (act === 'save') saveForm();
 });
 $('#grid').addEventListener('click', e => {
@@ -1260,13 +1294,13 @@ $('#adminBtn').addEventListener('click', () => { hap(); openAdmin(); });
 document.addEventListener('input', e => { if (e.target.id === 'note') state.comment = e.target.value; });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'fFile' || !formState) return;
-  const file = e.target.files[0]; if (!file) return;
-  if (!file.type.startsWith('image/')) return toast('Выберите изображение', 'error');
-  formState.file = await shrink(file);
-  formState.preview = URL.createObjectURL(formState.file);
-  formState.removePhoto = false;
-  $('#photoBlock').innerHTML = photoBlock();
-  e.target.value = '';
+  const files = [...(e.target.files || [])]; if (!files.length) return;
+  const valid = files.filter(file => file.type.startsWith('image/'));
+  if (valid.length !== files.length) toast('Некоторые файлы пропущены: выберите изображения', 'error');
+  const room = Math.max(0, 10 - formState.photos.length);
+  if (valid.length > room) toast('Можно добавить ещё ' + room + ' фото (максимум 10)', 'error');
+  for (const file of valid.slice(0, room)) { const compressed = await shrink(file); formState.photos.push({ file: compressed, preview: URL.createObjectURL(compressed), existing: false }); }
+  $('#photoBlock').innerHTML = photoBlock(); e.target.value = '';
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); });
 
