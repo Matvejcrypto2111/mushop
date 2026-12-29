@@ -796,6 +796,17 @@ body.ny .cart-bar::after{
 }
 body.ny .cart-bar::after{left:16px;right:16px;top:-1px;height:5px}
 body.ny .icon-btn::after{left:6px;right:6px;top:0;height:4px}
+/* Random snow gathered along selected product-card edges */
+body.ny .card.snow-dusted::after{
+  content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:.82;
+  background:radial-gradient(ellipse 17px 5px at 8% 0%,rgba(255,255,255,.92) 0 42%,transparent 100%),radial-gradient(ellipse 23px 4px at 52% 0%,rgba(244,237,255,.78) 0 38%,transparent 100%),radial-gradient(ellipse 13px 6px at 96% 4%,rgba(255,255,255,.88) 0 42%,transparent 100%),radial-gradient(ellipse 5px 15px at 100% 35%,rgba(244,237,255,.7) 0 38%,transparent 100%),radial-gradient(ellipse 6px 18px at 0% 82%,rgba(255,255,255,.68) 0 36%,transparent 100%),radial-gradient(ellipse 18px 5px at 78% 100%,rgba(244,237,255,.72) 0 38%,transparent 100%);
+  filter:drop-shadow(0 1px 2px rgba(255,255,255,.28));
+}
+body.ny .card.snow-heavy::after{
+  opacity:.98;
+  background:radial-gradient(ellipse 25px 7px at 7% 0%,rgba(255,255,255,.98) 0 42%,transparent 100%),radial-gradient(ellipse 30px 6px at 38% 0%,rgba(244,237,255,.88) 0 40%,transparent 100%),radial-gradient(ellipse 23px 7px at 77% 0%,rgba(255,255,255,.94) 0 42%,transparent 100%),radial-gradient(ellipse 16px 7px at 98% 8%,rgba(255,255,255,.9) 0 42%,transparent 100%),radial-gradient(ellipse 7px 25px at 100% 38%,rgba(244,237,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 7px 28px at 0% 76%,rgba(255,255,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 27px 7px at 20% 100%,rgba(244,237,255,.82) 0 40%,transparent 100%),radial-gradient(ellipse 24px 6px at 82% 100%,rgba(255,255,255,.88) 0 40%,transparent 100%);
+  filter:drop-shadow(0 1px 3px rgba(255,255,255,.38));
+}
 /* Liquid-glass category selection: soft merge, swell and settle */
 .chips{position:relative;isolation:isolate}
 .chip{
@@ -1231,6 +1242,7 @@ function renderGrid() {
       <div class="row"><span class="price">${priceHTML(p)}</span>${p.stock === null ? '' : `<small>${p.stock} шт.</small>`}</div>
       <div class="ctl">${ctlHTML(p.id)}</div></div>
     </article>`).join('');
+  updateSnowOnCards();
 }
 async function loadProducts() {
   try {
@@ -1536,6 +1548,16 @@ function setSnowIntensity(value) {
   try { localStorage.setItem('niceshp_snow_intensity', String(snowIntensity)); } catch {}
   const out = document.getElementById('snowIntensityValue');
   if (out) out.textContent = snowIntensity + '%';
+  updateSnowOnCards();
+}
+function updateSnowOnCards() {
+  const cards = [...document.querySelectorAll('#grid .card:not(.custom):not(.sk)')];
+  cards.forEach(card => card.classList.remove('snow-dusted', 'snow-heavy'));
+  if (!document.body.classList.contains('ny') || snowIntensity <= 0 || !cards.length) return;
+  const coverage = 0.12 + 0.58 * (snowIntensity / 100);
+  const chosen = cards.filter(() => Math.random() < coverage);
+  if (!chosen.length && snowIntensity >= 20) chosen.push(cards[Math.floor(Math.random() * cards.length)]);
+  chosen.forEach(card => { card.classList.add('snow-dusted'); if (snowIntensity >= 85) card.classList.add('snow-heavy'); });
 }
 function snowSettingsHTML() {
   return `<section class="snow-settings">
@@ -1550,7 +1572,8 @@ function snow() {
   requestAnimationFrame(function draw(t) {
     const dt = Math.min(50, t - last); last = t;
     if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
-    const count = Math.round(92 * snowIntensity / 70);
+    const level = snowIntensity / 100;
+    const count = Math.round(92 * snowIntensity / 70 * (1 + 2.2 * level * level * level));
     if (count !== applied) {
       applied = count;
       f = Array.from({ length: count }, () => [Math.random(), Math.random(), 0.65 + Math.random() * 1.65, 0.28 + Math.random() * 0.42]);
