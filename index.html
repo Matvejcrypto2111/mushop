@@ -1537,8 +1537,8 @@ async function api(path, { method = 'GET', body, form } = {}) {
   else if (body) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
   let r;
   try { r = await fetch(API_URL + path, { method, headers, body: payload }); }
-  catch { showClosed(); const e = new Error('Нет соединения с сервером. Проверьте интернет.'); e.status = 0; throw e; }
-  if (r.status >= 502) showClosed();
+  catch { if (!state.products.length) showClosed(); const e = new Error('Нет соединения с сервером. Проверьте интернет.'); e.status = 0; throw e; }
+  if (r.status >= 502 && !state.products.length) showClosed();
   let data = null; try { data = await r.json(); } catch {}
   if (!r.ok) {
     const d = data && data.detail;
@@ -1765,15 +1765,44 @@ function renderGrid() {
     </article>`).join('');
   updateSnowOnCards();
 }
+const PRODUCTS_CACHE_KEY = 'niceshp_products_cache_v1';
+const PRODUCTS_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+function restoreProductsCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(PRODUCTS_CACHE_KEY) || 'null');
+    if (!cached || !Array.isArray(cached.items) || !Number.isFinite(cached.savedAt)) return false;
+    if (Date.now() - cached.savedAt > PRODUCTS_CACHE_MAX_AGE) {
+      localStorage.removeItem(PRODUCTS_CACHE_KEY);
+      return false;
+    }
+    state.products = cached.items.map(unpack);
+    if (!state.cat) shuffleProducts();
+    state.loaded = true;
+    state.failed = false;
+    renderChips(); renderGrid(); renderBar();
+    return true;
+  } catch {
+    try { localStorage.removeItem(PRODUCTS_CACHE_KEY); } catch {}
+    return false;
+  }
+}
+
 async function loadProducts() {
   try {
-    state.products = (await api('/api/products')).map(unpack);
+    const items = await api('/api/products');
+    if (!Array.isArray(items)) throw new Error('Сервер вернул некорректный каталог');
+    state.products = items.map(unpack);
+    try { localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch {}
     if (!state.cat) shuffleProducts();
     for (const bag of [state.cart, state.preorderCart]) for (const k of Object.keys(bag)) { const n = Math.min(bag[k], maxQty(k)); if (n) bag[k] = n; else delete bag[k]; }
     state.failed = false;
-    const ids = new Set(state.products.map(p => p.id));
     saveCart();
-  } catch (e) { state.failed = !state.products.length; if (state.products.length) toast(e.message, 'error'); }
+  } catch (e) {
+    state.failed = !state.products.length;
+    if (state.products.length) state.failed = false;
+    else if (e.status !== 0) toast(e.message, 'error');
+  }
   state.loaded = true;
   renderChips(); renderGrid(); renderBar();
 }
@@ -2312,6 +2341,7 @@ async function init() {
   });
 
   renderGrid();
+  restoreProductsCache();
   try {
     state.cfg = { ...state.cfg, ...(await api('/api/config')) };
   } catch (e) { if (e.status === 401) toast(e.message, 'error'); }
