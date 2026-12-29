@@ -1409,6 +1409,37 @@ body.ny #chips .chip-lens{border-color:rgba(232,210,255,.58)!important}
     0 12px 30px rgba(101,31,255,.10)!important;
 }
 
+
+/* NICEshp: cascade fix for refined category glow */
+body:not(.ny) #chips .chip-lens{
+  border:1px solid transparent!important;outline:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(35,12,58,.16),0 0 8px 1px rgba(177,70,255,.25),0 0 16px 2px rgba(151,65,255,.10)!important;
+}
+body:not(.ny) #chips .chip-lens::after{
+  inset:-14px -20px!important;
+  background:radial-gradient(ellipse 48% 76% at 50% 50%,rgba(180,120,255,.16),transparent 76%),radial-gradient(ellipse 25% 58% at 8% 52%,rgba(206,160,255,.09),transparent 78%),radial-gradient(ellipse 25% 58% at 92% 48%,rgba(206,160,255,.09),transparent 78%)!important;
+  filter:blur(10px)!important;opacity:.46!important;transform:scaleX(1)!important;
+}
+body:not(.ny) #chips .chip-lens.is-flowing{
+  border-color:transparent!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(35,12,58,.16),0 0 9px 1px rgba(177,70,255,.30),0 0 18px 3px rgba(151,65,255,.13)!important;
+}
+body:not(.ny) #chips .chip-lens.is-flowing::after{opacity:.52!important;filter:blur(11px)!important}
+body.ny #chips .chip-lens{
+  border:1px solid rgba(232,210,255,.58)!important;outline:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(35,12,58,.18),0 0 9px 1px rgba(177,70,255,.30),0 0 18px 3px rgba(151,65,255,.13)!important;
+}
+body.ny #chips .chip-lens::after{
+  inset:-14px -20px!important;
+  background:radial-gradient(ellipse 48% 76% at 50% 50%,rgba(180,120,255,.17),transparent 76%),radial-gradient(ellipse 25% 58% at 8% 52%,rgba(206,160,255,.10),transparent 78%),radial-gradient(ellipse 25% 58% at 92% 48%,rgba(206,160,255,.10),transparent 78%)!important;
+  filter:blur(11px)!important;opacity:.50!important;
+}
+body.ny #chips .chip-lens.is-flowing{
+  border-color:rgba(232,210,255,.72)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(35,12,58,.18),0 0 10px 1px rgba(177,70,255,.34),0 0 19px 3px rgba(151,65,255,.15)!important;
+}
+body.ny #chips .chip-lens.is-flowing::after{opacity:.56!important;filter:blur(12px)!important}
+
 </style>
 </head>
 <body>
