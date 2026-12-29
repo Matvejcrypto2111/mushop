@@ -1187,7 +1187,7 @@ function sendToSeller(o) {
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
 const unpack = p => { const paths = p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); const photos = paths.map(x => x.startsWith('http') ? x : API_URL + x); return { ...p, photos, photo: photos[0] || null, variants: p.variants || [] }; };
-const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Сопротивление, Ω', 'Снюс/луп': 'Вкус', 'POD-системы': 'Цвет', 'Одноразки': 'Вкус', 'Никобустеры': 'Крепость, мг/%', 'Баки': 'Объём', 'АКБ': 'Цвет' };
+const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Сопротивление, Ω', 'Снюс/луп': 'Вкус', 'POD-системы': 'Цвет', 'Одноразки': 'Вкус', 'Никобустеры': 'Крепость, мг/%', 'Баки': 'Объём', 'АКБ': 'Цвет', 'Электронные одноразовые сигареты': 'Вкус', 'Снюс': 'Вкус', 'Ватки': 'Тип / количество', 'Жевательный табак': 'Вкус', 'Табак для кальяна': 'Вкус', 'Угли для кальяна': 'Вес / количество', 'PODсистемы': 'Цвет' };
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
 function maxQty(key) {
   const p = state.products.find(x => x.id === keyId(key)); if (!p) return 0;
@@ -1197,7 +1197,7 @@ function maxQty(key) {
 const flvHTML = p => p.variants.some(v => v.q) ? `<div class="flv">${p.variants.filter(v => v.q).map(v => `<span>${esc(v.n)}</span>`).join('')}</div>` : '';
 const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В наличии: ${p.stock}`;
 
-const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ'];
+const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ', 'Электронные одноразовые сигареты', 'Снюс', 'Ватки', 'Жевательный табак', 'Табак для кальяна', 'Угли для кальяна', 'PODсистемы'];
 
 const state = {
   cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true, delivery_enabled: true, delivery_fee: 150 },
