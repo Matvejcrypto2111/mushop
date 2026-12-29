@@ -977,6 +977,18 @@ body.ny #chips .chip-lens{
   outline-color:rgba(177,70,255,.68)!important;
 }
 
+
+/* Prevent the horizontal filter scroller from cutting off the neon lens glow */
+#chips.chips{
+  box-sizing:border-box;
+  padding:13px 30px 15px!important;
+  margin-left:-30px!important;
+  margin-right:-30px!important;
+  margin-top:0!important;
+  scroll-padding-inline:30px;
+}
+#chips .chip-lens{top:13px!important;}
+
 </style>
 </head>
 <body>
