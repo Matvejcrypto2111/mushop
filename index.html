@@ -1221,6 +1221,27 @@ html.low-power-device .welcome-row>.channel{
 @media(prefers-reduced-motion:reduce){
   .preorder-subchips .subchip-lens,.preorder-subchips .subchip-lens::after{transition:none!important}
 }
+
+/* NICEshp: prevent page-wide horizontal drift without breaking sticky header */
+html,body,#app{
+  max-width:100%;
+  overflow-x:clip;
+}
+.top{overflow-x:clip}
+
+/* Keep the category scroller inside the viewport while preserving lens glow */
+#chips.chips{
+  box-sizing:border-box;
+  margin:8px -16px -12px!important;
+  padding:12px 16px 22px!important;
+  scroll-padding-inline:16px;
+}
+#chips .chip-lens{top:12px!important}
+
+/* Prevent narrow-screen grid children from forcing page overflow */
+.welcome-row,.grid,.preorder-subchips{min-width:0;max-width:100%}
+.welcome-row>*{min-width:0}
+.grid>*{min-width:0}
 </style>
 </head>
 <body>
