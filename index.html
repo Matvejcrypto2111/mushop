@@ -1258,6 +1258,19 @@ html,body,#app{
 .welcome-row,.grid,.preorder-subchips{min-width:0;max-width:100%}
 .welcome-row>*{min-width:0}
 .grid>*{min-width:0}
+
+
+/* Regular theme: remove holiday-style outlines from inactive category chips */
+body:not(.ny) .chip:not(.on){
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+body:not(.ny) #chips .chip-lens{
+  border-color:transparent!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+body:not(.ny) #chips .chip-lens::after{opacity:0!important}
 </style>
 </head>
 <body>
@@ -2084,7 +2097,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); 
 /* ───── запуск ───── */
 function applyNY() {
   document.body.classList.toggle('ny', !!state.cfg.new_year);
-  document.body.classList.toggle('snow-decorations', snowDecorationsEnabled);
+  document.body.classList.toggle('snow-decorations', !!state.cfg.new_year && snowDecorationsEnabled);
   refreshSnowAnimation();
   const oldGarland = document.getElementById('nyGarland');
   if (oldGarland) oldGarland.remove();
@@ -2121,7 +2134,7 @@ let snowDecorationsEnabled = (() => { try { return localStorage.getItem('niceshp
 function setSnowDecorationsEnabled(value) {
   snowDecorationsEnabled = !!value;
   try { localStorage.setItem('niceshp_snow_decorations', snowDecorationsEnabled ? '1' : '0'); } catch {}
-  document.body.classList.toggle('snow-decorations', snowDecorationsEnabled);
+  document.body.classList.toggle('snow-decorations', !!state.cfg.new_year && snowDecorationsEnabled);
   const control = document.getElementById('snowDecorToggle');
   if (control) control.setAttribute('aria-pressed', String(snowDecorationsEnabled));
   updateSnowOnCards();
