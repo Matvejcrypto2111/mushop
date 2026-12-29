@@ -1585,7 +1585,7 @@ async function submitOrder() {
     if (!preorder && state.deliveryMethod === 'delivery' && !state.deliveryAddress.trim()) { state.sending = false; renderCart(); return toast('Укажите адрес доставки', 'error'); }
     const items = cartItems(mode).map(i => ({ id: i.id, variant: i.variant, qty: i.qty }));
     const res = await api('/api/order', { method: 'POST', body: { items, preorder, delivery_method: preorder ? 'pickup' : state.deliveryMethod, address: !preorder && state.deliveryMethod === 'delivery' ? state.deliveryAddress.trim() : '', req_id: (state.reqId ||= Date.now().toString(36) + Math.random().toString(36).slice(2)) } });
-    state.reqId = null; if (preorder) state.preorderCart = {}; else state.cart = {}; saveCart(); loadProducts(); state.comment = ''; state.deliveryMethod = 'pickup'; state.deliveryAddress = ''; state.done = { id: res.order_id, order: res.order };
+    state.reqId = null; if (preorder) state.preorderCart = {}; else state.cart = {}; saveCart(); loadProducts(); state.comment = ''; state.deliveryMethod = 'pickup'; state.deliveryAddress = ''; state.done = null;
     sendToSeller(res.order);
     hap('success');
   } catch (e) {
