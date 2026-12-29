@@ -827,6 +827,25 @@ body.ny .icon-btn::after{left:6px;right:6px;top:0;height:4px}
 .chip.on{animation:liquidSettle .52s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.chip,.chip::before{transition:none!important}.chip.on{animation:none!important}}
 
+
+
+/* NICEshp liquid-glass category lens: one clear droplet travels between tabs */
+.chips{position:relative;isolation:isolate;align-items:center;min-height:38px;padding-top:1px;padding-bottom:1px;}
+.chip{position:relative;z-index:1;background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.075)!important;color:var(--muted)!important;transition:color .28s ease!important;}
+.chip.on{background:transparent!important;border-color:transparent!important;color:#fff!important;animation:none!important;}
+.chip-lens{position:absolute;z-index:0;top:1px;left:16px;width:0;height:36px;border-radius:999px;pointer-events:none;opacity:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(183,125,255,.22) 42%,rgba(116,65,190,.30));
+  border:1px solid rgba(226,204,255,.48);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 2px rgba(93,39,150,.22),0 3px 14px rgba(155,91,255,.20);
+  -webkit-backdrop-filter:blur(16px) saturate(175%);backdrop-filter:blur(16px) saturate(175%);
+  transition:left .54s cubic-bezier(.22,.78,.18,1),width .54s cubic-bezier(.22,.78,.18,1),opacity .18s ease;}
+.chip-lens::before{content:"";position:absolute;inset:1px 9px auto;height:45%;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);filter:blur(2px);opacity:.85;}
+.chip-lens::after{content:"";position:absolute;right:13%;top:5px;width:13px;height:5px;border-radius:50%;background:rgba(255,255,255,.78);filter:blur(2px);opacity:.7;}
+.chip-lens.is-moving{opacity:1;animation:chipDropletTravel .54s cubic-bezier(.22,.78,.18,1) both;}
+.chip-lens:not(.is-moving){opacity:1;}
+@keyframes chipDropletTravel{0%{transform:scaleX(.96) scaleY(.94);border-radius:50%}38%{transform:scaleX(1.10) scaleY(.94);border-radius:48% 52% 52% 48%}72%{transform:scaleX(1.025) scaleY(1.025);border-radius:999px}100%{transform:scaleX(1) scaleY(1);border-radius:999px}}
+body.ny .chip-lens{background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(198,137,255,.28) 48%,rgba(117,53,190,.34));border-color:rgba(220,185,255,.62);box-shadow:inset 0 1px 1px rgba(255,255,255,.48),0 3px 16px rgba(176,87,255,.26);}
+@media(prefers-reduced-motion:reduce){.chip-lens{transition:none!important;animation:none!important}.chip{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1143,8 +1162,34 @@ function renderChips() {
   const box = $('#chips');
   if (cats.length < 1) { box.hidden = true; return; }
   if (state.cat && !cats.includes(state.cat)) state.cat = '';
+  const oldLens = box.querySelector('.chip-lens');
+  const oldLeft = oldLens ? oldLens.style.left : '';
+  const oldWidth = oldLens ? oldLens.style.width : '';
   box.hidden = false;
-  box.innerHTML = ['', ...cats].map(c => `<button class="chip ${c === state.cat ? 'on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : 'Все'}</button>`).join('');
+  box.innerHTML = `<span class="chip-lens" aria-hidden="true"></span>` + ['', ...cats].map(c => `<button class="chip ${c === state.cat ? 'on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : 'Все'}</button>`).join('');
+  const lens = box.querySelector('.chip-lens');
+  const active = box.querySelector('.chip.on');
+  if (!lens || !active) return;
+  const place = (animate) => {
+    const left = active.offsetLeft;
+    const width = active.offsetWidth;
+    if (animate && oldLeft !== '') {
+      lens.style.left = oldLeft;
+      lens.style.width = oldWidth;
+      lens.classList.add('is-moving');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        lens.style.left = left + 'px';
+        lens.style.width = width + 'px';
+      }));
+      lens.addEventListener('transitionend', () => lens.classList.remove('is-moving'), { once: true });
+    } else {
+      lens.style.transition = 'none';
+      lens.style.left = left + 'px';
+      lens.style.width = width + 'px';
+      requestAnimationFrame(() => { lens.style.transition = ''; });
+    }
+  };
+  place(oldLeft !== '' && oldLeft !== active.offsetLeft + 'px');
 }
 function renderGrid() {
   const g = $('#grid');
