@@ -1439,8 +1439,8 @@ function renderBar(bump) {
   bar.classList.toggle('show', !isOpen('cart'));
   $('#cbCount').textContent = n;
   $('#cbText').textContent = 'Корзина';
-  $('#cbTotal').textContent = money(cartTotal());
-  bar.setAttribute('aria-label', `Открыть корзину. Товаров: ${n}. Сумма: ${money(cartTotal())}`);
+  $('#cbTotal').textContent = money(checkoutTotal());
+  bar.setAttribute('aria-label', `Открыть корзину. Товаров: ${n}. Сумма: ${money(checkoutTotal())}`);
   if (bump) { const b = $('#cbCount'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
 function openCart() {
