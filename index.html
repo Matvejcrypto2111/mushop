@@ -580,6 +580,10 @@ body{padding-bottom:92px}
 #admin .admin-setting-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}#admin .admin-setting-row b{font-size:13px}#admin .admin-setting-row small{font-size:11px;color:var(--muted)}
 #admin .admin-setting-row .setting-action{flex:none;min-width:92px;text-align:center;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(139,92,246,.09);padding:8px 10px}
 #admin .admin-fee{display:flex;align-items:center;gap:6px;flex:none}#admin .admin-fee input{width:66px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit}
+#admin .client-subtabs{display:flex;gap:7px;margin:12px 0 8px;padding:4px;border:1px solid rgba(167,139,250,.13);border-radius:12px;background:rgba(255,255,255,.025)}
+#admin .client-subtabs button{flex:1;min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:650}
+#admin .client-subtabs button.on{background:rgba(167,139,250,.16);color:#d8c2ff;box-shadow:inset 0 0 0 1px rgba(167,139,250,.22)}
+#admin .client-admin-mark{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;background:rgba(167,139,250,.13);color:#c4a5ff;font-size:9px;font-weight:750;vertical-align:middle;letter-spacing:.04em}
 #admin .client-row{align-items:flex-start;flex-wrap:wrap;gap:5px 10px;padding:13px;border:1px solid rgba(167,139,250,.10);border-radius:13px;margin:7px 0;background:rgba(255,255,255,.018)}
 #admin .client-row>b{flex:1 1 45%}#admin .client-row>small{flex:1 1 35%;text-align:right}#admin .client-open{flex:1 0 100%;text-align:left;padding:7px 0;color:#c4a5ff}
 @media(max-width:390px){#admin .admin-settings{padding:11px}#admin .admin-setting-row{gap:7px}#admin .admin-setting-row .setting-action{min-width:82px;padding:7px 8px}#admin .admin-fee{gap:4px}#admin .admin-fee input{width:55px}#admin .client-row>small{text-align:left}}
@@ -1135,6 +1139,7 @@ async function resetSales() {
     if (btn) { btn.disabled = false; btn.textContent = 'Сбросить данные'; }
   }
 }
+let clientsFilter = 'all';
 async function adminTab(tab) {
   if (tab === 'goods') return renderAdmin();
   const s = sheet('admin'); s.foot.innerHTML = '';
@@ -1153,9 +1158,9 @@ async function adminTab(tab) {
     }
     const d = await api(tab === 'users' ? '/api/admin/users?limit=100' : '/api/log');
     const rows = tab === 'users'
-      ? d.users.map(u => `<div class="line" role="button" tabindex="0" data-act="open-client" data-username="${esc(u.username || '')}" data-userid="${esc(u.user_id)}"><b>${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Без имени')}</b><small>${u.username ? '@' + esc(u.username) : 'ID: ' + esc(u.user_id)}</small></div>`)
+      ? d.users.filter(u => clientsFilter === 'admins' ? u.is_admin : true).map(u => `<div class="line" role="button" tabindex="0" data-act="open-client" data-username="${esc(u.username || '')}" data-userid="${esc(u.user_id)}"><b>${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Без имени')}${u.is_admin ? ' <span class="client-admin-mark">АДМИН</span>' : ''}</b><small>${u.username ? '@' + esc(u.username) : 'ID: ' + esc(u.user_id)}</small></div>`)
       : d.map(r => `<div class="line"><b>${esc(r.text)}</b><small>${esc(r.ts)} · ${esc(r.who)}</small></div>`);
-    s.body.innerHTML = (tab === 'users' ? '' : adminSettingsHTML()) + adminTabs(tab) + (tab === 'users' ? `<p class="hint">Всего: ${d.total}</p>` : '<p class="hint">Последние 100 действий, время московское. Полный файл скачивается в чате бота.</p>') + (rows.join('') || '<p class="hint">Пока пусто</p>');
+    s.body.innerHTML = (tab === 'users' ? '' : adminSettingsHTML()) + adminTabs(tab) + (tab === 'users' ? `<div class="client-subtabs"><button class="${clientsFilter === 'all' ? 'on' : ''}" data-act="clients-filter" data-filter="all">Все</button><button class="${clientsFilter === 'admins' ? 'on' : ''}" data-act="clients-filter" data-filter="admins">Админы</button></div><p class="hint">${clientsFilter === 'admins' ? 'Администраторы' : 'Всего клиентов'}: ${clientsFilter === 'admins' ? d.users.filter(u => u.is_admin).length : d.total}</p>` : '<p class="hint">Последние 100 действий, время московское. Полный файл скачивается в чате бота.</p>') + (rows.join('') || '<p class="hint">Пока пусто</p>');
   } catch (e) { toast(e.message, 'error'); }
 }
 const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packing: 'Собирается', sent: 'Отправлен', done: 'Завершён', cancelled: 'Отменён' };
@@ -1762,7 +1767,8 @@ document.addEventListener('click', e => {
   else if (act === 'repeat') repeatOrder(+b.dataset.oid);
   else if (act === 'finish') { if (tg) tg.close(); else closeSheet('cart'); }
   else if (act === 'reload') { state.loaded = false; state.failed = false; renderGrid(); loadProducts(); }
-  else if (act === 'tab') adminTab(b.dataset.tab);
+  else if (act === 'tab') { if (b.dataset.tab === 'users') clientsFilter = 'all'; adminTab(b.dataset.tab); }
+  else if (act === 'clients-filter') { clientsFilter = b.dataset.filter; adminTab('users'); }
   else if (act === 'reset-sales') resetSales();
   else if (act === 'new') openForm(null);
   else if (act === 'edit') openForm(id);
