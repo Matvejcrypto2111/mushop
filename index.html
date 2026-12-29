@@ -260,11 +260,11 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em
 #snow{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}
 body.ny{background:transparent;isolation:auto}body.ny #snow{display:block}
 html{background:var(--bg)}
-body.ny .channel{border-color:#ffd166;box-shadow:0 0 18px rgba(255,77,94,.35)}
+body.ny .channel{border-color:rgba(192,132,252,.52);box-shadow:0 0 14px rgba(194,59,255,.22)}
 /* Ёлочка уже есть в карточке канала — дополнительный значок не нужен. */
-body.ny .card{border:1px solid rgba(255,209,102,.35)}
-body.ny .buy,body.ny .btn.primary{background:linear-gradient(120deg,#e5344b,#b3123f);color:#fff;box-shadow:0 0 16px rgba(229,52,75,.4)}
-body.ny .price{color:#ffd166}
+body.ny .card{border:1px solid rgba(192,132,252,.28)}
+body.ny .buy,body.ny .btn.primary{background:linear-gradient(120deg,#7b1fe0,#d63cff);color:#fff;box-shadow:0 0 16px rgba(194,59,255,.32)}
+body.ny .price{color:#f3eefb}
 #closed{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center;background:var(--bg)}
 #closed i{font-size:64px;font-style:normal}
 /* свечение фильтра: отступы, чтобы тень не обрезалась */
@@ -593,20 +593,26 @@ body{padding-bottom:92px}
 @media(prefers-reduced-motion:reduce){.welcome-row .channel{transition:none}}
 
 /* ───── NICEshp New Year: delicate festive details ───── */
-.ny-garland{position:fixed;z-index:8;top:0;left:0;width:100%;height:34px;padding:0 2px;pointer-events:none;opacity:.94;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28))}
+.ny-garland{position:fixed;z-index:8;top:0;left:0;width:100%;height:26px;padding:0 2px;pointer-events:none;opacity:.72}
 .ny-garland svg{display:block;width:100%;height:100%;overflow:visible}
-.ny-wire{fill:none;stroke:rgba(222,207,181,.62);stroke-width:1.15}
-.ny-lights circle{stroke:rgba(255,255,255,.5);stroke-width:.7;animation:nyTwinkle 2.8s ease-in-out infinite alternate}
-.ny-lights circle:nth-child(3n+1){fill:#ff647c;filter:drop-shadow(0 0 4px rgba(255,75,105,.8))}
-.ny-lights circle:nth-child(3n+2){fill:#ffe08a;filter:drop-shadow(0 0 4px rgba(255,210,100,.8));animation-delay:.7s}
-.ny-lights circle:nth-child(3n){fill:#8de7c1;filter:drop-shadow(0 0 4px rgba(100,235,180,.75));animation-delay:1.3s}
+.ny-wire{fill:none;stroke:rgba(192,165,224,.42);stroke-width:1}
+.ny-lights circle{stroke:rgba(255,255,255,.28);stroke-width:.55;animation:nyTwinkle 3.8s ease-in-out infinite alternate}
+.ny-lights circle:nth-child(3n+1){fill:#d7b6ff;filter:drop-shadow(0 0 3px rgba(194,120,255,.48))}
+.ny-lights circle:nth-child(3n+2){fill:#e9e3ff;filter:drop-shadow(0 0 3px rgba(215,205,255,.42));animation-delay:.9s}
+.ny-lights circle:nth-child(3n){fill:#d9c9b0;filter:drop-shadow(0 0 3px rgba(220,195,160,.32));animation-delay:1.7s}
 @keyframes nyTwinkle{from{opacity:.55}to{opacity:1}}
-body.ny .hello{border-color:rgba(255,209,102,.34);background:linear-gradient(110deg,rgba(180,35,65,.14),rgba(19,11,32,.4))}
-body.ny .hello-mark{background:#ffd166;box-shadow:0 0 10px rgba(255,209,102,.8)}
-body.ny .channel{border-color:rgba(255,209,102,.62);box-shadow:0 0 15px rgba(255,77,94,.22)}
-body.ny .card{border-color:rgba(255,209,102,.24)}
-body.ny .chip.on{border-color:rgba(255,209,102,.75)}
+body.ny .hello{border-color:rgba(192,132,252,.3);background:linear-gradient(110deg,rgba(139,92,246,.11),rgba(19,11,32,.34))}
+body.ny .hello-mark{background:#d7b6ff;box-shadow:0 0 9px rgba(194,120,255,.52)}
+body.ny .channel{border-color:rgba(192,132,252,.42);box-shadow:0 0 13px rgba(194,59,255,.18)}
+body.ny .card{border-color:rgba(192,132,252,.2)}
+body.ny .chip.on{border-color:rgba(192,132,252,.58)}
 @media(prefers-reduced-motion:reduce){.ny-lights circle{animation:none}}
+
+/* Final New Year balance: keep NICEshp violet identity */
+body.ny .channel,body.ny .hello{box-shadow:0 4px 16px rgba(120,55,180,.09),inset 0 1px 0 rgba(255,255,255,.025)}
+body.ny .card{box-shadow:0 0 12px rgba(138,43,226,.13)}
+body.ny .buy,body.ny .btn.primary{background:linear-gradient(120deg,#7b1fe0,#d63cff);box-shadow:0 0 14px rgba(194,59,255,.28)}
+body.ny .price{color:#f3eefb;text-shadow:0 0 10px rgba(194,59,255,.24)}
 </style>
 </head>
 <body>
