@@ -1475,7 +1475,7 @@ function renderCart() {
         <button type="button" class="delivery-option ${state.deliveryMethod === 'delivery' ? 'on' : ''}" data-act="delivery-method" data-method="delivery" ${state.cfg.delivery_enabled ? '' : 'disabled'}>Доставка</button>
       </div>
       ${state.cfg.delivery_enabled ? '' : '<div class="delivery-unavailable">Временно недоступна</div>'}
-      ${state.deliveryMethod === 'delivery' && state.cfg.delivery_enabled ? `<div class="field delivery-address"><label for="deliveryAddress">Адрес доставки</label><textarea id="deliveryAddress" maxlength="500" placeholder="Улица, дом, квартира, подъезд, этаж">${esc(state.deliveryAddress)}</textarea></div>` : ''}
+      ${state.deliveryMethod === 'delivery' && state.cfg.delivery_enabled ? `<div class="field delivery-address"><label for="deliveryAddress">Адрес доставки</label><textarea id="deliveryAddress" maxlength="500" placeholder="Адрес">${esc(state.deliveryAddress)}</textarea></div>` : ''}
     </section>`;
 
   const n = cartCount();
