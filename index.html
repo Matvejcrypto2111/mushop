@@ -1580,6 +1580,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); 
 function applyNY() {
   document.body.classList.toggle('ny', !!state.cfg.new_year);
   document.body.classList.toggle('snow-decorations', snowDecorationsEnabled);
+  refreshSnowAnimation();
   const oldGarland = document.getElementById('nyGarland');
   if (oldGarland) oldGarland.remove();
 }
@@ -1588,10 +1589,12 @@ async function toggleNY() {
   try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); updateSnowOnCards(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
   catch (e) { toast(e.message, 'error'); }
 }
+let refreshSnowAnimation = () => {};
 let snowIntensity = (() => { try { const n = Number(localStorage.getItem('niceshp_snow_intensity')); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 70; } catch { return 70; } })();
 function setSnowIntensity(value) {
   snowIntensity = Math.max(0, Math.min(100, Number(value) || 0));
   try { localStorage.setItem('niceshp_snow_intensity', String(snowIntensity)); } catch {}
+  refreshSnowAnimation();
   const out = document.getElementById('snowIntensityValue');
   if (out) out.textContent = snowIntensity + '%';
   updateSnowOnCards();
@@ -1626,9 +1629,22 @@ function snowSettingsHTML() {
 }
 function snow() {
   const c = document.createElement('canvas'); c.id = 'snow'; document.body.prepend(c);
-  const x = c.getContext('2d'); let f = [], last = 0, applied = -1;
-  requestAnimationFrame(function draw(t) {
-    const dt = Math.min(50, t - last); last = t;
+  const x = c.getContext('2d');
+  let f = [], last = 0, applied = -1, rafId = 0, timerId = 0;
+  const frameDelay = 1000 / 30;
+  const active = () => !document.hidden && document.body.classList.contains('ny') && snowIntensity > 0;
+  function schedule() {
+    if (!active() || rafId || timerId) return;
+    timerId = setTimeout(() => {
+      timerId = 0;
+      if (active()) rafId = requestAnimationFrame(draw);
+    }, frameDelay);
+  }
+  function draw(t) {
+    rafId = 0;
+    if (!active()) { sync(); return; }
+    const dt = last ? Math.min(50, t - last) : frameDelay;
+    last = t;
     if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
     const level = snowIntensity / 100;
     const count = Math.round(92 * snowIntensity / 70 * (1 + 2.2 * level * level * level));
@@ -1637,14 +1653,25 @@ function snow() {
       f = Array.from({ length: count }, () => [Math.random(), Math.random(), 0.65 + Math.random() * 1.65, 0.28 + Math.random() * 0.42]);
     }
     x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = '#fff';
     for (const p of f) {
       p[1] = (p[1] + dt * p[2] * 0.000018) % 1;
-      x.globalAlpha = p[3]; x.fillStyle = '#fff';
+      x.globalAlpha = p[3];
       x.beginPath(); x.arc(p[0] * c.width + Math.sin(t / 2100 + p[2] * 9) * 10, p[1] * c.height, p[2], 0, Math.PI * 2); x.fill();
     }
     x.globalAlpha = 1;
-    requestAnimationFrame(draw);
-  });
+    schedule();
+  }
+  function sync() {
+    if (active()) { schedule(); return; }
+    if (timerId) { clearTimeout(timerId); timerId = 0; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    last = 0;
+    if (snowIntensity <= 0) x.clearRect(0, 0, c.width, c.height);
+  }
+  refreshSnowAnimation = sync;
+  document.addEventListener('visibilitychange', sync, { passive: true });
+  sync();
 }
 let greetingPeriod = '';
 function updateGreeting() {
