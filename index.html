@@ -1472,12 +1472,12 @@ function setQty(key, n) {
   if (isOpen('cart')) renderCart();
 }
 function renderBar(bump) {
-  const n = cartCount(), bar = $('#cartBar');
+  const n = cartCount(), total = money(checkoutTotal()), bar = $('#cartBar');
   bar.classList.toggle('show', !isOpen('cart'));
   $('#cbCount').textContent = n;
   $('#cbText').textContent = 'Корзина';
-  $('#cbTotal').textContent = money(checkoutTotal());
-  bar.setAttribute('aria-label', `Открыть корзину. Товаров: ${n}. Сумма: ${money(checkoutTotal())}`);
+  $('#cbTotal').textContent = total;
+  bar.setAttribute('aria-label', `Открыть корзину. Товаров: ${n}. Сумма: ${total}`);
   if (bump) { const b = $('#cbCount'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
 function openCart() {
