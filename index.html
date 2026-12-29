@@ -1539,7 +1539,7 @@ function applyNY() {
 }
 async function toggleNY() {
   const fd = new FormData(); fd.append('on', state.cfg.new_year ? 0 : 1);
-  try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
+  try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); updateSnowOnCards(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
   catch (e) { toast(e.message, 'error'); }
 }
 let snowIntensity = (() => { try { const n = Number(localStorage.getItem('niceshp_snow_intensity')); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 70; } catch { return 70; } })();
