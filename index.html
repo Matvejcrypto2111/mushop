@@ -852,6 +852,22 @@ body.ny #shopName::after{
 }
 
 
+/* NICEshp — matching neon-violet glow in the regular theme */
+body:not(.ny) #shopName{
+  display:inline-block;
+  isolation:isolate;
+  background:linear-gradient(180deg,#ffffff 0%,#f2dcff 34%,#d99cff 67%,#a83cff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 1px rgba(255,255,255,.55),0 0 7px rgba(222,164,255,.78),0 0 17px rgba(177,65,255,.58),0 0 30px rgba(130,35,220,.28);
+  filter:drop-shadow(0 2px 7px rgba(168,60,255,.28));
+  animation:nyLogoGlow 4.8s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.ny) #shopName{animation:none}
+}
+
 /* Fix: the floating cart must remain fixed to the viewport */
 body.ny .cart-bar{
   position:fixed!important;
