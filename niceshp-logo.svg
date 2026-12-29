@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="250" viewBox="0 0 920 250">
+<defs>
+  <linearGradient id="violet" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#eadcff"/>
+    <stop offset=".42" stop-color="#b99adf"/>
+    <stop offset="1" stop-color="#7955a8"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".2" y2="1">
+    <stop offset="0" stop-color="#f6e5bd"/>
+    <stop offset=".48" stop-color="#d8b979"/>
+    <stop offset="1" stop-color="#a77c3f"/>
+  </linearGradient>
+  <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f5dfad"/>
+    <stop offset="1" stop-color="#b88b4b"/>
+  </linearGradient>
+  <filter id="soft" x="-10%" y="-20%" width="120%" height="150%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+    <feOffset dy="2" result="offset"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<g filter="url(#soft)">
+  <path d="M56 77 L35 35 L82 58 L111 15 L137 58 L181 35 L165 91 Q112 111 62 91 Z" fill="url(#crown)" stroke="#8f6938" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 91 Q112 111 165 91 L160 105 Q112 122 67 105 Z" fill="#9e7745" opacity=".8"/>
+  <circle cx="35" cy="35" r="8" fill="#f3dba7"/><circle cx="111" cy="15" r="8" fill="#f3dba7"/><circle cx="181" cy="35" r="8" fill="#f3dba7"/>
+  <text x="35" y="207" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-11" fill="url(#violet)" stroke="#654786" stroke-width="3" paint-order="stroke">NICE</text>
+  <text x="484" y="207" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-10" fill="url(#gold)" stroke="#8f6c3e" stroke-width="3" paint-order="stroke">shp</text>
+</g>
+</svg>
