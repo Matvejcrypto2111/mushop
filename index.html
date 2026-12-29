@@ -562,6 +562,12 @@ body{padding-bottom:92px}
 #admin .p-head>.icon-btn svg{width:21px!important;height:21px!important;flex:none}
 #admin .p-head>.icon-btn:active{transform:scale(.92)}
 @media(hover:hover){#admin .p-head>.icon-btn:hover{background:rgba(145,91,239,.24)!important;border-color:rgba(190,155,255,.55)!important}}
+
+/* Sales reset: destructive action, visually separated from analytics */
+#admin .sales-reset{margin:22px 0 10px;padding:16px;border:1px solid rgba(224,64,63,.24);border-radius:18px;background:linear-gradient(145deg,rgba(224,64,63,.075),rgba(120,35,55,.035))}
+#admin .sales-reset .hint{margin:0 0 12px}
+#admin .sales-reset-btn{height:48px;border:1px solid rgba(255,105,105,.34);background:linear-gradient(135deg,rgba(224,64,63,.17),rgba(150,35,55,.12));color:#ff9292;box-shadow:none;font-weight:650}
+#admin .sales-reset-btn:active{transform:scale(.985)}
 </style>
 </head>
 <body>
@@ -625,13 +631,26 @@ const CHANNEL_URL = 'https://t.me/ertil_shop';
 const sale = p => p.old_price > p.price ? Math.max(1, Math.round((1 - p.price / p.old_price) * 100)) : 0;
 const priceHTML = p => money(p.price) + (sale(p) ? ` <s>${money(p.old_price)}</s> <em>−${sale(p)}%</em>` : '');
 const adminTabs = on => `<div class="tabs">${[['stats', 'Сводка'], ['goods', 'Товары'], ['orders', 'Заказы'], ['users', 'Клиенты'], ['log', 'Журнал']].map(([k, t]) => `<button data-act="tab" data-tab="${k}" class="${on === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+async function resetSales() {
+  if (!window.confirm('Удалить все заказы и обнулить статистику продаж? Товары, остатки, клиенты и журнал действий сохранятся. Это действие нельзя отменить.')) return;
+  const btn = $('#admin [data-act="reset-sales"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Сбрасываем…'; }
+  try {
+    const result = await api('/api/admin/reset-sales', { method: 'POST' });
+    await adminTab('stats');
+    toast(`Удалено заказов: ${result.deleted_orders}. Статистика продаж обнулена.`, 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Сбросить данные'; }
+  }
+}
 async function adminTab(tab) {
   if (tab === 'goods') return renderAdmin();
   const s = sheet('admin'); s.foot.innerHTML = '';
   try {
     if (tab === 'stats') {
       const d = await api('/api/stats'), max = Math.max(1, ...d.week);
-      s.body.innerHTML = adminTabs(tab) + `<div class="stats">${d.periods.map(p => `<div><small>${p.title}</small><b>${money(p.sum)}</b><small>заказов: ${p.count} · чек: ${money(p.count ? Math.round(p.sum / p.count) : 0)}</small></div>`).join('')}</div><p class="hint">Выручка за 7 дней</p><div class="bars">${d.week.map(v => `<i style="height:${4 + v / max * 76}px" title="${v}"></i>`).join('')}</div><p class="hint">Покупателей: ${d.users} · товаров: ${state.adminProducts.length}</p>${d.top.map(([n, q]) => `<div class="line"><b>${esc(n)}</b><small>продано: ${q}</small></div>`).join('')}`;
+      s.body.innerHTML = adminTabs(tab) + `<div class="stats">${d.periods.map(p => `<div><small>${p.title}</small><b>${money(p.sum)}</b><small>заказов: ${p.count} · чек: ${money(p.count ? Math.round(p.sum / p.count) : 0)}</small></div>`).join('')}</div><p class="hint">Выручка за 7 дней</p><div class="bars">${d.week.map(v => `<i style="height:${4 + v / max * 76}px" title="${v}"></i>`).join('')}</div><p class="hint">Покупателей: ${d.users} · товаров: ${state.adminProducts.length}</p>${d.top.map(([n, q]) => `<div class="line"><b>${esc(n)}</b><small>продано: ${q}</small></div>`).join('')}<div class="sales-reset"><p class="hint">Очистка истории заказов и статистики продаж. Товары, остатки, клиенты и журнал действий останутся.</p><button class="btn sales-reset-btn" data-act="reset-sales">Сбросить данные</button></div>`;
       return;
     }
     if (tab === 'orders') {
@@ -1129,6 +1148,7 @@ document.addEventListener('click', e => {
   else if (act === 'finish') { if (tg) tg.close(); else closeSheet('cart'); }
   else if (act === 'reload') { state.loaded = false; state.failed = false; renderGrid(); loadProducts(); }
   else if (act === 'tab') adminTab(b.dataset.tab);
+  else if (act === 'reset-sales') resetSales();
   else if (act === 'new') openForm(null);
   else if (act === 'edit') openForm(id);
   else if (act === 'toggle') toggleProduct(id);
