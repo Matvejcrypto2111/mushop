@@ -723,6 +723,49 @@ body.ny .btn.primary::after,body.ny .chip.on::after,body.ny .icon-btn::after,bod
 body.ny .icon-btn::after{left:7px;right:7px;top:0;height:4px}
 body.ny .cart-bar::after{left:18px;right:18px;top:0;height:6px;opacity:.72}
 
+
+/* NICEshp — compact neon-violet holiday wordmark */
+body.ny #shopName{
+  position:relative;
+  display:inline-block;
+  isolation:isolate;
+  color:#f8edff;
+  background:linear-gradient(180deg,#ffffff 0%,#f2dcff 34%,#d99cff 67%,#a83cff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 1px rgba(255,255,255,.55),0 0 7px rgba(222,164,255,.78),0 0 17px rgba(177,65,255,.58),0 0 30px rgba(130,35,220,.28);
+  filter:drop-shadow(0 2px 7px rgba(168,60,255,.28));
+  letter-spacing:-.045em;
+  animation:nyLogoGlow 4.8s ease-in-out infinite;
+}
+body.ny #shopName::after{
+  content:"❄";
+  position:absolute;
+  right:-.72em;
+  top:-.28em;
+  font-size:.38em;
+  line-height:1;
+  font-style:normal;
+  font-weight:400;
+  color:#f7eaff;
+  -webkit-text-fill-color:#f7eaff;
+  text-shadow:0 0 5px rgba(255,255,255,.95),0 0 12px rgba(194,59,255,.85);
+  filter:drop-shadow(0 0 5px rgba(194,59,255,.55));
+  animation:nyLogoSnow 5.5s ease-in-out infinite;
+}
+@keyframes nyLogoGlow{
+  0%,100%{filter:drop-shadow(0 2px 6px rgba(168,60,255,.22))}
+  50%{filter:drop-shadow(0 2px 11px rgba(194,59,255,.48))}
+}
+@keyframes nyLogoSnow{
+  0%,100%{transform:translateY(0) rotate(0deg);opacity:.82}
+  50%{transform:translateY(2px) rotate(12deg);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  body.ny #shopName,body.ny #shopName::after{animation:none}
+}
+
 </style>
 </head>
 <body>
