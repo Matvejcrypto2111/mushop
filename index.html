@@ -680,6 +680,47 @@ body.ny .welcome-row .channel{
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
 }
+
+
+/* ───── NICEshp winter identity: stable white logo + festive details ───── */
+#shopName,
+body.ny #shopName{
+  position:relative;
+  background:none!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:0 2px 13px rgba(211,185,255,.2),0 0 22px rgba(192,132,252,.13);
+  letter-spacing:-.04em;
+}
+#shopName::after,
+body.ny #shopName::after{
+  content:"  ❄︎  ✦";
+  display:inline-block;
+  margin-left:2px;
+  font-size:.48em;
+  line-height:1;
+  vertical-align:top;
+  color:#f5d99a;
+  -webkit-text-fill-color:#f5d99a;
+  text-shadow:0 0 7px rgba(245,217,154,.55),0 0 13px rgba(210,185,255,.4);
+  animation:nySeasonalTwinkle 3.2s ease-in-out infinite;
+}
+@keyframes nySeasonalTwinkle{
+  0%,100%{opacity:.82;transform:translateY(0) rotate(-4deg)}
+  50%{opacity:1;transform:translateY(-2px) rotate(5deg)}
+}
+body.ny #shopName{
+  text-shadow:0 2px 15px rgba(211,185,255,.26),0 0 28px rgba(192,132,252,.2);
+}
+body.ny #shopName::after{
+  content:"  ❄︎  ✧  ✦";
+  color:#f8dfaa;
+  -webkit-text-fill-color:#f8dfaa;
+}
+@media(prefers-reduced-motion:reduce){
+  #shopName::after,body.ny #shopName::after{animation:none}
+}
+
 </style>
 </head>
 <body>
