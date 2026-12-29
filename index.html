@@ -1217,8 +1217,8 @@ function sendToSeller(o) {
 const unpack = p => { const paths = p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); const photos = paths.map(x => x.startsWith('http') ? x : API_URL + x); return { ...p, photos, photo: photos[0] || null, variants: p.variants || [], searchText: (String(p.name || '') + ' ' + String(p.description || '')).toLowerCase() }; };
 const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Сопротивление, Ω', 'Снюс/луп': 'Вкус', 'POD-системы': 'Цвет', 'Одноразки': 'Вкус', 'Никобустеры': 'Крепость, мг/%', 'Баки': 'Объём', 'АКБ': 'Цвет', 'Электронные одноразовые сигареты': 'Вкус', 'Снюс': 'Вкус', 'Ватки': 'Тип / количество', 'Жевательный табак': 'Вкус', 'Табак для кальяна': 'Вкус', 'Угли для кальяна': 'Вес / количество', 'PODсистемы': 'Цвет' };
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
-function maxQty(key) {
-  const p = state.products.find(x => x.id === keyId(key)); if (!p) return 0;
+function maxQty(key, p = state.products.find(x => x.id === keyId(key))) {
+  if (!p) return 0;
   const left = p.variants.length ? p.variants.find(v => v.n === keyVar(key))?.q ?? 0 : p.stock ?? 99;
   return Math.min(99, left);
 }
@@ -1465,13 +1465,14 @@ async function loadProducts() {
 /* ───── корзина ───── */
 function setQty(key, n) {
   state.reqId = null;
-  const max = maxQty(key), id = keyId(key);
+  const id = keyId(key), product = state.products.find(x => x.id === id);
+  const max = maxQty(key, product);
   if (n > max) toast(`В наличии только ${max} шт.`, 'error');
   n = Math.max(0, Math.min(max, n));
   if (n) state.cart[key] = n; else delete state.cart[key];
   saveCart();
   document.querySelectorAll(`.card[data-id="${id}"] .ctl`).forEach(el => { el.innerHTML = ctlHTML(id); });
-  if (detailId === id) { const y = sheet('detail').body.scrollTop; renderOptions(); sheet('detail').body.scrollTop = y; }
+  if (detailId === id) { const y = sheet('detail').body.scrollTop; renderOptions(product); sheet('detail').body.scrollTop = y; }
   renderBar(true);
   if (isOpen('cart')) renderCart();
 }
@@ -1560,14 +1561,14 @@ async function submitOrder() {
 /* ───── карточка товара ───── */
 let detailId = null, detailPhotoIndex = 0, detailTouchX = 0;
 function detailPhotos(p) { return p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); }
-function renderDetailGallery() {
-  const p = state.products.find(x => x.id === detailId), el = $('#dGallery'); if (!p || !el) return;
+function renderDetailGallery(p = state.products.find(x => x.id === detailId)) {
+  const el = $('#dGallery'); if (!p || !el) return;
   const photos = detailPhotos(p); detailPhotoIndex = Math.max(0, Math.min(detailPhotoIndex, photos.length - 1));
   el.innerHTML = `<div class="d-hero">${phHTML({ ...p, photo: photos[detailPhotoIndex] || null })}</div>${photos.length > 1 ? `<button class="gallery-arrow prev" data-act="photo-prev" aria-label="Предыдущее фото">‹</button><button class="gallery-arrow next" data-act="photo-next" aria-label="Следующее фото">›</button><div class="gallery-count">${detailPhotoIndex+1} / ${photos.length}</div><div class="gallery-dots">${photos.map((_,i)=>`<i class="${i===detailPhotoIndex?'on':''}"></i>`).join('')}</div>` : ''}`;
   el.ontouchstart = e => { detailTouchX = e.changedTouches[0].clientX; };
   el.ontouchend = e => { const dx=e.changedTouches[0].clientX-detailTouchX; if(Math.abs(dx)>45) changeDetailPhoto(dx<0?1:-1); };
 }
-function changeDetailPhoto(delta) { const p=state.products.find(x=>x.id===detailId); if(!p) return; const n=detailPhotos(p).length; if(n<2) return; detailPhotoIndex=(detailPhotoIndex+delta+n)%n; renderDetailGallery(); }
+function changeDetailPhoto(delta) { const p=state.products.find(x=>x.id===detailId); if(!p) return; const n=detailPhotos(p).length; if(n<2) return; detailPhotoIndex=(detailPhotoIndex+delta+n)%n; renderDetailGallery(p); }
 function openDetail(id) {
   const p = state.products.find(x => x.id === id); if (!p) return;
   detailId = id; detailPhotoIndex = 0;
@@ -1577,15 +1578,15 @@ function openDetail(id) {
     <div class="d-body">${p.category ? `<span class="d-cat">${esc(p.category)}</span>` : ''}<h2>${esc(p.name)}</h2>
     <div class="d-price">${priceHTML(p)}</div>${p.stock === null ? '' : `<p>${stockText(p)}</p>`}<div id="opts"></div>${p.description ? `<p class="d-desc">${esc(p.description)}</p>` : ''}</div>`;
   s.body.scrollTop = 0;
-  renderDetailGallery(); renderOptions(); openSheet('detail');
+  renderDetailGallery(p); renderOptions(p); openSheet('detail');
 }
-function renderOptions() {
-  const p = state.products.find(x => x.id === detailId); if (!p) return;
+function renderOptions(p = state.products.find(x => x.id === detailId)) {
+  if (!p) return;
   const list = p.variants.length ? p.variants : [{ n: '', q: p.stock }];
   $('#opts').innerHTML = (p.variants.length ? `<b>${LABELS[p.category] || 'Вариант'}: можно выбрать несколько</b>` : '') + list.map(v => {
     const key = `${p.id}|${v.n}`, n = state.cart[key] || 0;
     return `<div class="opt ${n ? 'on' : ''}" data-key="${esc(key)}"><div>${esc(v.n || 'Количество')}<small>${v.q === null ? '' : v.q ? `осталось ${v.q} шт.` : 'нет в наличии'}</small></div>
-      <div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${n}</span><button data-act="inc" aria-label="Добавить ещё" ${n >= maxQty(key) ? 'disabled' : ''}>${I.plus}</button></div></div>`;
+      <div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${n}</span><button data-act="inc" aria-label="Добавить ещё" ${n >= maxQty(key, p) ? 'disabled' : ''}>${I.plus}</button></div></div>`;
   }).join('');
   sheet('detail').foot.innerHTML = `<button class="btn primary" data-act="tocart" ${cartCount() ? '' : 'disabled'}>Перейти в корзину · ${money(cartTotal())}</button>`;
 }
