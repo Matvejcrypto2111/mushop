@@ -682,6 +682,16 @@ body.ny .welcome-row>.channel{
   backdrop-filter:blur(10px)!important;
   opacity:1!important;
 }
+
+/* Winter snow layer: keep it above the page background, behind the storefront */
+body.ny #snow{
+  z-index:0!important;
+}
+body.ny #app{
+  position:relative!important;
+  z-index:1!important;
+}
+
 </style>
 </head>
 <body>
