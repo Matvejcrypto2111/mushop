@@ -591,6 +591,22 @@ body{padding-bottom:92px}
  .welcome-row .channel-copy strong{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.welcome-row .channel{transition:none}}
+
+/* ───── NICEshp New Year: delicate festive details ───── */
+.ny-garland{position:fixed;z-index:8;top:0;left:0;width:100%;height:34px;padding:0 2px;pointer-events:none;opacity:.94;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28))}
+.ny-garland svg{display:block;width:100%;height:100%;overflow:visible}
+.ny-wire{fill:none;stroke:rgba(222,207,181,.62);stroke-width:1.15}
+.ny-lights circle{stroke:rgba(255,255,255,.5);stroke-width:.7;animation:nyTwinkle 2.8s ease-in-out infinite alternate}
+.ny-lights circle:nth-child(3n+1){fill:#ff647c;filter:drop-shadow(0 0 4px rgba(255,75,105,.8))}
+.ny-lights circle:nth-child(3n+2){fill:#ffe08a;filter:drop-shadow(0 0 4px rgba(255,210,100,.8));animation-delay:.7s}
+.ny-lights circle:nth-child(3n){fill:#8de7c1;filter:drop-shadow(0 0 4px rgba(100,235,180,.75));animation-delay:1.3s}
+@keyframes nyTwinkle{from{opacity:.55}to{opacity:1}}
+body.ny .hello{border-color:rgba(255,209,102,.34);background:linear-gradient(110deg,rgba(180,35,65,.14),rgba(19,11,32,.4))}
+body.ny .hello-mark{background:#ffd166;box-shadow:0 0 10px rgba(255,209,102,.8)}
+body.ny .channel{border-color:rgba(255,209,102,.62);box-shadow:0 0 15px rgba(255,77,94,.22)}
+body.ny .card{border-color:rgba(255,209,102,.24)}
+body.ny .chip.on{border-color:rgba(255,209,102,.75)}
+@media(prefers-reduced-motion:reduce){.ny-lights circle{animation:none}}
 </style>
 </head>
 <body>
@@ -1213,7 +1229,17 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); });
 
 /* ───── запуск ───── */
-function applyNY() { document.body.classList.toggle('ny', !!state.cfg.new_year); }
+function applyNY() {
+  const enabled = !!state.cfg.new_year;
+  document.body.classList.toggle('ny', enabled);
+  let garland = document.getElementById('nyGarland');
+  if (enabled && !garland) {
+    garland = document.createElement('div');
+    garland.id = 'nyGarland'; garland.className = 'ny-garland'; garland.setAttribute('aria-hidden', 'true');
+    garland.innerHTML = '<svg viewBox="0 0 390 42" preserveAspectRatio="none"><path class="ny-wire" d="M-8 5 Q42 37 96 16 T198 16 T300 16 T398 5"/><g class="ny-lights"><circle cx="25" cy="20" r="3.1"/><circle cx="62" cy="27" r="2.7"/><circle cx="101" cy="18" r="3.2"/><circle cx="139" cy="13" r="2.6"/><circle cx="178" cy="16" r="3.1"/><circle cx="217" cy="16" r="2.7"/><circle cx="256" cy="17" r="3.2"/><circle cx="294" cy="19" r="2.7"/><circle cx="333" cy="14" r="3.1"/><circle cx="369" cy="10" r="2.8"/></g></svg>';
+    document.body.appendChild(garland);
+  } else if (!enabled && garland) garland.remove();
+}
 async function toggleNY() {
   const fd = new FormData(); fd.append('on', state.cfg.new_year ? 0 : 1);
   try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
@@ -1221,13 +1247,18 @@ async function toggleNY() {
 }
 function snow() {
   const c = document.createElement('canvas'); c.id = 'snow'; document.body.prepend(c);
-  const x = c.getContext('2d'), f = Array.from({ length: 60 }, () => [Math.random(), Math.random(), 0.6 + Math.random() * 1.4]);
+  const x = c.getContext('2d'), f = Array.from({ length: 92 }, () => [Math.random(), Math.random(), 0.65 + Math.random() * 1.65, 0.28 + Math.random() * 0.42]);
   let last = 0;
   requestAnimationFrame(function draw(t) {
     const dt = Math.min(50, t - last); last = t;
     if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
-    x.clearRect(0, 0, c.width, c.height); x.fillStyle = 'rgba(255,255,255,.55)';
-    for (const p of f) { p[1] = (p[1] + dt * p[2] * 0.000018) % 1; x.beginPath(); x.arc(p[0] * c.width + Math.sin(t / 2000 + p[2] * 9) * 8, p[1] * c.height, p[2], 0, 7); x.fill(); }
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of f) {
+      p[1] = (p[1] + dt * p[2] * 0.000018) % 1;
+      x.globalAlpha = p[3]; x.fillStyle = '#fff';
+      x.beginPath(); x.arc(p[0] * c.width + Math.sin(t / 2100 + p[2] * 9) * 10, p[1] * c.height, p[2], 0, Math.PI * 2); x.fill();
+    }
+    x.globalAlpha = 1;
     requestAnimationFrame(draw);
   });
 }
