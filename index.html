@@ -164,6 +164,8 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em
 .delivery-option:disabled{opacity:.34;cursor:not-allowed;filter:saturate(.35)}
 .delivery-unavailable{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:13px;text-align:center}
 .delivery-address{margin:12px 0 0}.delivery-address textarea{height:88px}
+.delivery-fee-control{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.delivery-fee-control input{width:76px;min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit}
 .sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:16px;color:var(--muted)}
 .sum b{font-size:24px;font-weight:800;color:var(--text);letter-spacing:-.02em}
 .empty{text-align:center;padding:56px 24px;color:var(--muted)}
@@ -1122,6 +1124,7 @@ async function adminTab(tab) {
 const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packing: 'Собирается', sent: 'Отправлен', done: 'Завершён', cancelled: 'Отменён' };
 const orderHTML = (o, admin) => `<div class="order"><b>#${o.id} · ${money(o.total)}</b><small>${new Date(o.created_at * 1000).toLocaleString('ru-RU')}${admin ? ` · ${esc(o.buyer)}${o.username ? ' @' + esc(o.username) : ''}` : ''}</small>
   <small>Получение: ${o.delivery_method === 'delivery' ? '🚚 Доставка' : '🏃 Самовывоз'}${o.delivery_method === 'delivery' && o.address ? ' · ' + esc(o.address) : ''}</small>
+  ${o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `<small>Доставка: ${money(o.delivery_fee)}</small>` : ''}
   ${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
   ${admin ? `<select data-order="${o.id}" ${o.status === 'cancelled' ? 'disabled' : ''}>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select><label><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''}> Оплачен</label>`
     : `<em>${STATUSES[o.status]}${o.paid ? ' · оплачен' : ''}</em><button class="link" data-act="repeat" data-oid="${o.id}">Повторить заказ</button>${o.status === 'new' ? `<button class="link" data-act="send" data-oid="${o.id}">✉️ Отправить продавцу</button>` : ''}`}</div>`;
@@ -1169,7 +1172,8 @@ function sendToSeller(o) {
   let body = o.items.map((i, n) => `${n + 1}. ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`).join('\n');
   if (body.length > 1500) body = body.slice(0, 1500) + '\n…';
   const receive = o.delivery_method === 'delivery' ? `Доставка\nАдрес: ${o.address || 'не указан'}` : 'Самовывоз';
-  const text = `Здравствуйте! Мой заказ #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
+  const feeLine = o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `\nДоставка: ${money(o.delivery_fee)}` : '';
+  const text = `Здравствуйте! Мой заказ #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}${feeLine}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
   const url = `${base}?text=${encodeURIComponent(text)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
@@ -1187,7 +1191,7 @@ const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В нали
 const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ'];
 
 const state = {
-  cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true, delivery_enabled: true },
+  cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true, delivery_enabled: true, delivery_fee: 150 },
   products: [], adminProducts: [], cart: loadCart(),
   cat: '', q: '', comment: '', deliveryMethod: 'pickup', deliveryAddress: '', loaded: false, failed: false, sending: false, done: null,
 };
@@ -1200,6 +1204,8 @@ const qty = id => Object.entries(state.cart).reduce((s, [k, n]) => s + (keyId(k)
 const cartItems = () => Object.entries(state.cart).flatMap(([key, n]) => { const p = state.products.find(x => x.id === keyId(key)); return p ? [{ ...p, key, variant: keyVar(key), qty: n }] : []; });
 const cartCount = () => cartItems().reduce((s, i) => s + i.qty, 0);
 const cartTotal = () => cartItems().reduce((s, i) => s + i.qty * i.price, 0);
+const cartDeliveryFee = () => state.deliveryMethod === 'delivery' ? Math.max(0, Number(state.cfg.delivery_fee) || 0) : 0;
+const checkoutTotal = () => cartTotal() + cartDeliveryFee();
 
 function hap(kind = 'light') {
   try {
@@ -1480,6 +1486,8 @@ function renderCart() {
 
   const n = cartCount();
   s.foot.innerHTML = `<div class="sum"><span>${n} ${plural(n, ['товар', 'товара', 'товаров'])}</span><b>${money(cartTotal())}</b></div>
+    ${state.deliveryMethod === 'delivery' ? `<div class="sum"><span>Доставка</span><b>${money(cartDeliveryFee())}</b></div>` : ''}
+    <div class="sum"><strong>Итого</strong><b>${money(checkoutTotal())}</b></div>
     <button class="btn primary" data-act="order" ${state.sending ? 'disabled' : ''}>${state.sending ? '<span class="spin"></span>Отправляем' : 'Отправить заказ'}</button>`;
 }
 async function submitOrder() {
@@ -1542,11 +1550,29 @@ function renderOptions() {
 }
 
 /* ───── управление товарами ───── */
+function adminActionsHTML() {
+  return `<button class="link" data-act="delivery-toggle">🚚 Доставка · ${state.cfg.delivery_enabled ? 'Вкл.' : 'Выкл.'}</button>
+    <label class="delivery-fee-control">Цена доставки <input id="deliveryFeeInput" type="number" min="0" max="100000" step="1" value="${Number(state.cfg.delivery_fee ?? 150)}"> ₽</label>
+    <button class="link" data-act="delivery-fee-save">Сохранить</button>
+    <button class="link" data-act="ny">❄️ Новый год</button>`;
+}
+async function saveDeliveryFee() {
+  const input = document.getElementById('deliveryFeeInput');
+  const amount = Number(input?.value);
+  if (!Number.isFinite(amount) || amount < 0 || amount > 100000) return toast('Укажите сумму от 0 до 100000 ₽', 'error');
+  const fd = new FormData(); fd.append('amount', String(amount));
+  try {
+    const result = await api('/api/delivery-fee', { method: 'POST', form: fd });
+    state.cfg.delivery_fee = Number(result.delivery_fee);
+    if (isOpen('cart')) renderCart();
+    toast('Стоимость доставки сохранена');
+  } catch (e) { toast(e.message, 'error'); }
+}
 async function openAdmin() {
   openSheet('admin');
   const s = sheet('admin');
   s.title.textContent = 'Управление';
-  s.actions.innerHTML = `<button class="link" data-act="delivery-toggle">🚚 Доставка · ${state.cfg.delivery_enabled ? 'Вкл.' : 'Выкл.'}</button><button class="link" data-act="ny">❄️ Новый год</button>`;
+  s.actions.innerHTML = adminActionsHTML();
   s.body.innerHTML = '<div class="empty"><span class="spin" style="display:inline-block;color:var(--muted)"></span></div>';
   try { await loadAdmin(); } catch (e) { s.body.innerHTML = `<div class="empty"><b>Не получилось загрузить</b>${esc(e.message)}</div>`; }
 }
@@ -1667,6 +1693,7 @@ document.addEventListener('click', e => {
   else if (act === 'delvar') b.parentElement.remove();
   else if (act === 'ny') toggleNY();
   else if (act === 'delivery-toggle') toggleDelivery();
+  else if (act === 'delivery-fee-save') saveDeliveryFee();
   else if (act === 'delivery-method') {
     if (b.dataset.method === 'delivery' && !state.cfg.delivery_enabled) return;
     state.deliveryMethod = b.dataset.method === 'delivery' ? 'delivery' : 'pickup'; renderCart();
@@ -1738,7 +1765,7 @@ async function toggleDelivery() {
     state.cfg.delivery_enabled = !!result.delivery_enabled;
     if (!state.cfg.delivery_enabled) state.deliveryMethod = 'pickup';
     const action = sheet('admin').actions;
-    action.innerHTML = `<button class="link" data-act="delivery-toggle">🚚 Доставка · ${state.cfg.delivery_enabled ? 'Вкл.' : 'Выкл.'}</button><button class="link" data-act="ny">❄️ Новый год</button>`;
+    action.innerHTML = adminActionsHTML();
     if (isOpen('cart')) renderCart();
     toast(state.cfg.delivery_enabled ? 'Доставка включена' : 'Доставка временно отключена');
   } catch (e) { toast(e.message, 'error'); }
