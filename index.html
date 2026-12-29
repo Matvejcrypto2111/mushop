@@ -1440,9 +1440,10 @@ function renderBar(bump) {
 function openCart() {
   renderCart(); openSheet('cart'); renderBar();
   api('/api/config').then(cfg => {
+    const wasEnabled = state.cfg.delivery_enabled, wasMethod = state.deliveryMethod;
     state.cfg = { ...state.cfg, ...cfg };
     if (!state.cfg.delivery_enabled && state.deliveryMethod === 'delivery') state.deliveryMethod = 'pickup';
-    if (isOpen('cart')) renderCart();
+    if (isOpen('cart') && (wasEnabled !== state.cfg.delivery_enabled || wasMethod !== state.deliveryMethod)) renderCart();
   }).catch(() => {});
 }
 function renderCart() {
