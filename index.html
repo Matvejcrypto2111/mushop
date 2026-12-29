@@ -574,6 +574,15 @@ body{padding-bottom:92px}
 @media(hover:hover){#admin .p-head>.icon-btn:hover{background:rgba(145,91,239,.24)!important;border-color:rgba(190,155,255,.55)!important}}
 
 /* Sales reset: destructive action, visually separated from analytics */
+#admin .admin-settings{margin:0 0 18px;padding:14px;border:1px solid rgba(167,139,250,.16);border-radius:18px;background:linear-gradient(145deg,rgba(139,92,246,.075),rgba(255,255,255,.018))}
+#admin .admin-settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#admin .admin-settings-head b{font-size:14px}#admin .admin-settings-head span{font-size:11px;color:var(--muted)}
+#admin .admin-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(167,139,250,.10)}
+#admin .admin-setting-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}#admin .admin-setting-row b{font-size:13px}#admin .admin-setting-row small{font-size:11px;color:var(--muted)}
+#admin .admin-setting-row .setting-action{flex:none;min-width:92px;text-align:center;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(139,92,246,.09);padding:8px 10px}
+#admin .admin-fee{display:flex;align-items:center;gap:6px;flex:none}#admin .admin-fee input{width:66px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit}
+#admin .client-row{align-items:flex-start;flex-wrap:wrap;gap:5px 10px;padding:13px;border:1px solid rgba(167,139,250,.10);border-radius:13px;margin:7px 0;background:rgba(255,255,255,.018)}
+#admin .client-row>b{flex:1 1 45%}#admin .client-row>small{flex:1 1 35%;text-align:right}#admin .client-open{flex:1 0 100%;text-align:left;padding:7px 0;color:#c4a5ff}
+@media(max-width:390px){#admin .admin-settings{padding:11px}#admin .admin-setting-row{gap:7px}#admin .admin-setting-row .setting-action{min-width:82px;padding:7px 8px}#admin .admin-fee{gap:4px}#admin .admin-fee input{width:55px}#admin .client-row>small{text-align:left}}
 #admin .sales-reset{margin:22px 0 10px;padding:16px;border:1px solid rgba(224,64,63,.24);border-radius:18px;background:linear-gradient(145deg,rgba(224,64,63,.075),rgba(120,35,55,.035))}
 #admin .sales-reset .hint{margin:0 0 12px}
 #admin .sales-reset-btn{height:48px;border:1px solid rgba(255,105,105,.34);background:linear-gradient(135deg,rgba(224,64,63,.17),rgba(150,35,55,.12));color:#ff9292;box-shadow:none;font-weight:650}
@@ -1104,21 +1113,21 @@ async function adminTab(tab) {
   try {
     if (tab === 'stats') {
       const d = await api('/api/stats'), max = Math.max(1, ...d.week);
-      s.body.innerHTML = adminTabs(tab) + `<div class="stats">${d.periods.map(p => `<div><small>${p.title}</small><b>${money(p.sum)}</b><small>заказов: ${p.count} · чек: ${money(p.count ? Math.round(p.sum / p.count) : 0)}</small></div>`).join('')}</div><p class="hint">Выручка за 7 дней</p><div class="bars">${d.week.map(v => `<i style="height:${4 + v / max * 76}px" title="${v}"></i>`).join('')}</div><p class="hint">Покупателей: ${d.users} · товаров: ${state.adminProducts.length}</p>${d.top.map(([n, q]) => `<div class="line"><b>${esc(n)}</b><small>продано: ${q}</small></div>`).join('')}<div class="sales-reset"><p class="hint">Очистка истории заказов и статистики продаж. Товары, остатки, клиенты и журнал действий останутся.</p><button class="btn sales-reset-btn" data-act="reset-sales">Сбросить данные</button></div>`;
+      s.body.innerHTML = adminSettingsHTML() + adminTabs(tab) + `<div class="stats">${d.periods.map(p => `<div><small>${p.title}</small><b>${money(p.sum)}</b><small>заказов: ${p.count} · чек: ${money(p.count ? Math.round(p.sum / p.count) : 0)}</small></div>`).join('')}</div><p class="hint">Выручка за 7 дней</p><div class="bars">${d.week.map(v => `<i style="height:${4 + v / max * 76}px" title="${v}"></i>`).join('')}</div><p class="hint">Покупателей: ${d.users} · товаров: ${state.adminProducts.length}</p>${d.top.map(([n, q]) => `<div class="line"><b>${esc(n)}</b><small>продано: ${q}</small></div>`).join('')}<div class="sales-reset"><p class="hint">Очистка истории заказов и статистики продаж. Товары, остатки, клиенты и журнал действий останутся.</p><button class="btn sales-reset-btn" data-act="reset-sales">Сбросить данные</button></div>`;
       return;
     }
     if (tab === 'orders') {
       const d = await api('/api/orders');
       ordersCache = d;
-      s.body.innerHTML = adminTabs(tab) + `<div class="tools flat"><input id="oq" placeholder="Номер, имя, товар" value="${esc(oq)}"><select id="of"><option value="">Все статусы</option>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${of === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="olist"></div>`;
+      s.body.innerHTML = adminSettingsHTML() + adminTabs(tab) + `<div class="tools flat"><input id="oq" placeholder="Номер, имя, товар" value="${esc(oq)}"><select id="of"><option value="">Все статусы</option>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${of === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="olist"></div>`;
       showOrders();
       return;
     }
     const d = await api(tab === 'users' ? '/api/admin/users?limit=100' : '/api/log');
     const rows = tab === 'users'
-      ? d.users.map(u => `<div class="line"><b>${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Без имени')}</b><small>${u.username ? '@' + esc(u.username) : u.user_id}</small></div>`)
+      ? d.users.map(u => `<div class="line client-row"><b>${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Без имени')}</b><small>${u.username ? '@' + esc(u.username) : 'ID: ' + esc(u.user_id)}</small><button class="link client-open" data-act="open-client" data-username="${esc(u.username || '')}" data-userid="${esc(u.user_id)}">Открыть в Telegram ↗</button></div>`)
       : d.map(r => `<div class="line"><b>${esc(r.text)}</b><small>${esc(r.ts)} · ${esc(r.who)}</small></div>`);
-    s.body.innerHTML = adminTabs(tab) + (tab === 'users' ? `<p class="hint">Всего: ${d.total}</p>` : '<p class="hint">Последние 100 действий, время московское. Полный файл скачивается в чате бота.</p>') + (rows.join('') || '<p class="hint">Пока пусто</p>');
+    s.body.innerHTML = adminSettingsHTML() + adminTabs(tab) + (tab === 'users' ? `<p class="hint">Всего: ${d.total}</p>` : '<p class="hint">Последние 100 действий, время московское. Полный файл скачивается в чате бота.</p>') + (rows.join('') || '<p class="hint">Пока пусто</p>');
   } catch (e) { toast(e.message, 'error'); }
 }
 const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packing: 'Собирается', sent: 'Отправлен', done: 'Завершён', cancelled: 'Отменён' };
@@ -1550,11 +1559,17 @@ function renderOptions() {
 }
 
 /* ───── управление товарами ───── */
-function adminActionsHTML() {
-  return `<button class="link" data-act="delivery-toggle">🚚 Доставка · ${state.cfg.delivery_enabled ? 'Вкл.' : 'Выкл.'}</button>
-    <label class="delivery-fee-control">Цена доставки <input id="deliveryFeeInput" type="number" min="0" max="100000" step="1" value="${Number(state.cfg.delivery_fee ?? 150)}"> ₽</label>
-    <button class="link" data-act="delivery-fee-save">Сохранить</button>
-    <button class="link" data-act="ny">❄️ Новый год</button>`;
+function adminSettingsHTML() {
+  return `<section class="admin-settings" id="adminSettings">
+    <div class="admin-settings-head"><b>Настройки магазина</b><span>Быстрый доступ</span></div>
+    <div class="admin-setting-row"><div><b>🚚 Доставка</b><small>${state.cfg.delivery_enabled ? 'Приём заказов с доставкой включён' : 'Доставка временно отключена'}</small></div><button class="link setting-action" data-act="delivery-toggle">${state.cfg.delivery_enabled ? 'Включена' : 'Выключена'}</button></div>
+    <div class="admin-setting-row"><div><b>Стоимость доставки</b><small>Доплата к заказу покупателя</small></div><div class="admin-fee"><input id="deliveryFeeInput" type="number" min="0" max="100000" step="1" value="${Number(state.cfg.delivery_fee ?? 150)}"><span>₽</span><button class="link" data-act="delivery-fee-save">Сохранить</button></div></div>
+    <div class="admin-setting-row"><div><b>❄️ Новогодняя тема</b><small>${state.cfg.new_year ? 'Праздничное оформление включено' : 'Обычное оформление'}</small></div><button class="link setting-action" data-act="ny">${state.cfg.new_year ? 'Включена' : 'Выключена'}</button></div>
+  </section>`;
+}
+function refreshAdminSettings() {
+  const current = document.getElementById('adminSettings');
+  if (current) current.outerHTML = adminSettingsHTML();
 }
 async function saveDeliveryFee() {
   const input = document.getElementById('deliveryFeeInput');
@@ -1564,6 +1579,7 @@ async function saveDeliveryFee() {
   try {
     const result = await api('/api/delivery-fee', { method: 'POST', form: fd });
     state.cfg.delivery_fee = Number(result.delivery_fee);
+    refreshAdminSettings();
     if (isOpen('cart')) renderCart();
     toast('Стоимость доставки сохранена');
   } catch (e) { toast(e.message, 'error'); }
@@ -1572,7 +1588,7 @@ async function openAdmin() {
   openSheet('admin');
   const s = sheet('admin');
   s.title.textContent = 'Управление';
-  s.actions.innerHTML = adminActionsHTML();
+  s.actions.innerHTML = '';
   s.body.innerHTML = '<div class="empty"><span class="spin" style="display:inline-block;color:var(--muted)"></span></div>';
   try { await loadAdmin(); } catch (e) { s.body.innerHTML = `<div class="empty"><b>Не получилось загрузить</b>${esc(e.message)}</div>`; }
 }
@@ -1580,11 +1596,11 @@ async function loadAdmin() { state.adminProducts = (await api('/api/products?all
 function renderAdmin() {
   const s = sheet('admin'), list = state.adminProducts;
   if (!list.length) {
-    s.body.innerHTML = snowSettingsHTML() + adminTabs('goods') + `<div class="empty">${I.big('<path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>')}<b>Здесь пока пусто</b>Добавьте первый товар — он сразу появится в каталоге.</div>`;
+    s.body.innerHTML = adminSettingsHTML() + snowSettingsHTML() + adminTabs('goods') + `<div class="empty">${I.big('<path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>')}<b>Здесь пока пусто</b>Добавьте первый товар — он сразу появится в каталоге.</div>`;
     s.foot.innerHTML = `<button class="btn primary" data-act="new">Добавить товар</button>`; return;
   }
   s.foot.innerHTML = `<button class="btn primary" data-act="new">${I.plus} Добавить товар</button>`;
-  s.body.innerHTML = snowSettingsHTML() + adminTabs('goods') + `<p class="hint">Нажмите на товар, чтобы изменить. Скрытые товары покупатели не видят.</p>` + list.map(p => `
+  s.body.innerHTML = adminSettingsHTML() + snowSettingsHTML() + adminTabs('goods') + `<p class="hint">Нажмите на товар, чтобы изменить. Скрытые товары покупатели не видят.</p>` + list.map(p => `
     <div class="arow ${p.active ? '' : 'off'}" data-id="${p.id}">${phHTML(p)}
       <div class="ainfo" data-act="edit"><div class="aname">${esc(p.name)}</div>
         <div class="asub">${priceHTML(p)}${p.category ? ' · ' + esc(p.category) : ''}${p.stock === null ? '' : ' · ' + p.stock + ' шт.'}${p.active ? '' : ' · скрыт'}</div></div>
@@ -1694,6 +1710,13 @@ document.addEventListener('click', e => {
   else if (act === 'ny') toggleNY();
   else if (act === 'delivery-toggle') toggleDelivery();
   else if (act === 'delivery-fee-save') saveDeliveryFee();
+  else if (act === 'open-client') {
+    const username = b.dataset.username, userId = b.dataset.userid;
+    const url = username ? `https://t.me/${encodeURIComponent(username)}` : `tg://user?id=${encodeURIComponent(userId)}`;
+    if (username && tg?.openTelegramLink) tg.openTelegramLink(url);
+    else if (tg?.openLink && username) tg.openLink(url);
+    else window.location.href = url;
+  }
   else if (act === 'delivery-method') {
     if (b.dataset.method === 'delivery' && !state.cfg.delivery_enabled) return;
     state.deliveryMethod = b.dataset.method === 'delivery' ? 'delivery' : 'pickup'; renderCart();
@@ -1754,7 +1777,7 @@ function applyNY() {
 }
 async function toggleNY() {
   const fd = new FormData(); fd.append('on', state.cfg.new_year ? 0 : 1);
-  try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); updateSnowOnCards(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
+  try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); updateSnowOnCards(); refreshAdminSettings(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
   catch (e) { toast(e.message, 'error'); }
 }
 async function toggleDelivery() {
@@ -1765,7 +1788,7 @@ async function toggleDelivery() {
     state.cfg.delivery_enabled = !!result.delivery_enabled;
     if (!state.cfg.delivery_enabled) state.deliveryMethod = 'pickup';
     const action = sheet('admin').actions;
-    action.innerHTML = adminActionsHTML();
+    refreshAdminSettings();
     if (isOpen('cart')) renderCart();
     toast(state.cfg.delivery_enabled ? 'Доставка включена' : 'Доставка временно отключена');
   } catch (e) { toast(e.message, 'error'); }
