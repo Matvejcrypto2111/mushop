@@ -880,6 +880,18 @@ body.ny .chip-lens::after{background:
   radial-gradient(circle at 99% 54%,rgba(236,211,255,.20) 0 1px,transparent 3px);
 }
 @media(prefers-reduced-motion:reduce){.chip-lens{transition:none!important}.chip{transition:none!important}}
+
+/* NICEshp filter chips: soften inactive category buttons */
+.chip:not(.on){
+  background:linear-gradient(180deg,rgba(190,158,230,.105),rgba(150,112,198,.075))!important;
+  border-color:rgba(207,181,239,.16)!important;
+  color:rgba(235,224,249,.82)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 2px 7px rgba(0,0,0,.07);
+}
+.chip:not(.on):active{
+  background:rgba(190,158,230,.16)!important;
+  border-color:rgba(207,181,239,.24)!important;
+}
 </style>
 </head>
 <body>
