@@ -1440,6 +1440,64 @@ body.ny #chips .chip-lens.is-flowing{
 }
 body.ny #chips .chip-lens.is-flowing::after{opacity:.56!important;filter:blur(12px)!important}
 
+
+/* NICEshp: brighter premium neon palette — glow geometry intentionally unchanged */
+:root,[data-theme=dark]{
+  --bg:#10091b;
+  --bg-blur:rgba(16,9,27,.88);
+  --surface:#1b102b;
+  --surface-2:#29183d;
+  --line:rgba(207,151,255,.25);
+  --text:#fff8ff;
+  --muted:#c0add4;
+  --accent:#d34cff;
+  --accent-ink:#190824;
+  --accent-soft:rgba(211,76,255,.20);
+  --accent-glow:rgba(211,76,255,.62);
+}
+html{
+  background:
+    radial-gradient(95% 48% at 0% 0%,rgba(174,54,255,.34),transparent 72%),
+    radial-gradient(78% 42% at 100% 38%,rgba(44,196,255,.17),transparent 72%),
+    radial-gradient(70% 38% at 55% 100%,rgba(255,87,190,.13),transparent 74%),
+    var(--bg) fixed;
+}
+#shopName{
+  background:linear-gradient(100deg,#fff 8%,#f0c4ff 46%,#d95cff 78%,#8feaff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.card{
+  background:linear-gradient(145deg,rgba(49,29,69,.98),rgba(27,16,43,.98) 72%);
+  border-color:rgba(207,151,255,.20);
+}
+.hello{
+  border-color:rgba(215,139,255,.38);
+  background:linear-gradient(110deg,rgba(183,64,255,.22),rgba(39,24,61,.72) 58%,rgba(34,183,255,.10));
+}
+.hello-mark{background:#ffb5f4;box-shadow:0 0 10px #e65cff,0 0 20px rgba(230,92,255,.8)}
+.hello-sub,.line small,.order small,.stats small{color:#cbb9df}
+.cat{color:#e2a8ff}
+.price{color:#ffe28a;text-shadow:0 0 12px rgba(255,205,94,.28)}
+.flv span{
+  background:rgba(169,105,220,.16);
+  border-color:rgba(209,159,255,.22);
+  color:#eadbff;
+}
+.tabs button{background:linear-gradient(135deg,#302044,#241633);color:#cbb9df}
+.tabs button.on{background:linear-gradient(110deg,#a52bdf,#e34dcb);color:#fff}
+.buy:not(:disabled),.btn.primary:not(:disabled),
+body.ny .buy:not(:disabled),body.ny .btn.primary:not(:disabled){
+  background:linear-gradient(112deg,#9d2be8 0%,#d33fff 52%,#f05acb 100%);
+  color:#fff;
+}
+.cart-bar{
+  background:linear-gradient(115deg,#8c25dc 0%,#c638f4 52%,#ed55c5 100%);
+}
+.channel,body.ny .channel{
+  background:linear-gradient(110deg,rgba(117,48,180,.28),rgba(28,145,205,.18));
+  border-color:rgba(221,151,255,.55);
+}
+
 </style>
 </head>
 <body>
