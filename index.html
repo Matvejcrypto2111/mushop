@@ -829,23 +829,24 @@ body.ny .icon-btn::after{left:6px;right:6px;top:0;height:4px}
 
 
 
-/* NICEshp liquid-glass category lens: one clear droplet travels between tabs */
-.chips{position:relative;isolation:isolate;align-items:center;min-height:38px;padding-top:1px;padding-bottom:1px;}
-.chip{position:relative;z-index:1;background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.075)!important;color:var(--muted)!important;transition:color .28s ease!important;}
+
+
+/* Refined liquid-glass lens: diffuse glow, continuous position transition */
+.chips{position:relative;isolation:isolate;align-items:center;min-height:40px;padding-top:1px;padding-bottom:1px;}
+.chip{position:relative;z-index:1;background:rgba(255,255,255,.025)!important;border-color:rgba(255,255,255,.055)!important;color:var(--muted)!important;transition:color .34s ease!important;}
 .chip.on{background:transparent!important;border-color:transparent!important;color:#fff!important;animation:none!important;}
-.chip-lens{position:absolute;z-index:0;top:1px;left:16px;width:0;height:36px;border-radius:999px;pointer-events:none;opacity:0;
-  background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(183,125,255,.22) 42%,rgba(116,65,190,.30));
-  border:1px solid rgba(226,204,255,.48);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 2px rgba(93,39,150,.22),0 3px 14px rgba(155,91,255,.20);
-  -webkit-backdrop-filter:blur(16px) saturate(175%);backdrop-filter:blur(16px) saturate(175%);
-  transition:left .54s cubic-bezier(.22,.78,.18,1),width .54s cubic-bezier(.22,.78,.18,1),opacity .18s ease;}
-.chip-lens::before{content:"";position:absolute;inset:1px 9px auto;height:45%;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);filter:blur(2px);opacity:.85;}
-.chip-lens::after{content:"";position:absolute;right:13%;top:5px;width:13px;height:5px;border-radius:50%;background:rgba(255,255,255,.78);filter:blur(2px);opacity:.7;}
-.chip-lens.is-moving{opacity:1;animation:chipDropletTravel .54s cubic-bezier(.22,.78,.18,1) both;}
-.chip-lens:not(.is-moving){opacity:1;}
-@keyframes chipDropletTravel{0%{transform:scaleX(.96) scaleY(.94);border-radius:50%}38%{transform:scaleX(1.10) scaleY(.94);border-radius:48% 52% 52% 48%}72%{transform:scaleX(1.025) scaleY(1.025);border-radius:999px}100%{transform:scaleX(1) scaleY(1);border-radius:999px}}
-body.ny .chip-lens{background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(198,137,255,.28) 48%,rgba(117,53,190,.34));border-color:rgba(220,185,255,.62);box-shadow:inset 0 1px 1px rgba(255,255,255,.48),0 3px 16px rgba(176,87,255,.26);}
-@media(prefers-reduced-motion:reduce){.chip-lens{transition:none!important;animation:none!important}.chip{transition:none!important}}
+.chip-lens{position:absolute;z-index:0;top:2px;left:0;width:0;height:36px;border-radius:999px;pointer-events:none;opacity:1;
+  transform:translate3d(0,0,0);will-change:transform,width,border-radius;
+  background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.28),transparent 54%),linear-gradient(135deg,rgba(255,255,255,.14),rgba(174,120,255,.18) 52%,rgba(119,66,190,.22));
+  border:1px solid rgba(220,199,255,.30);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.26),inset 0 -1px 2px rgba(75,38,120,.12),0 0 18px 3px rgba(157,93,255,.13),0 3px 12px rgba(116,65,190,.12);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  transition:transform .68s cubic-bezier(.22,.72,.16,1),width .68s cubic-bezier(.22,.72,.16,1),border-radius .68s cubic-bezier(.22,.72,.16,1),box-shadow .45s ease;}
+.chip-lens::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.22),transparent 58%);opacity:.85;}
+.chip-lens::after{content:"";position:absolute;inset:-7px -9px;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at center,rgba(166,105,255,.17),transparent 68%);filter:blur(8px);z-index:-1;}
+.chip-lens.is-flowing{border-radius:46% 54% 54% 46% / 50% 45% 55% 50%;box-shadow:inset 0 1px 1px rgba(255,255,255,.30),0 0 22px 5px rgba(157,93,255,.17),0 3px 14px rgba(116,65,190,.14);}
+body.ny .chip-lens{background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.30),transparent 54%),linear-gradient(135deg,rgba(255,255,255,.17),rgba(198,137,255,.23) 52%,rgba(117,53,190,.26));border-color:rgba(220,185,255,.40);box-shadow:inset 0 1px 1px rgba(255,255,255,.30),0 0 20px 4px rgba(176,87,255,.16),0 3px 14px rgba(116,65,190,.13);}
+@media(prefers-reduced-motion:reduce){.chip-lens{transition:none!important}.chip{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1157,39 +1158,48 @@ function visible() {
   const q = state.q.trim().toLowerCase();
   return state.products.filter(p => (!state.cat || p.category === state.cat) && (!q || (p.name + ' ' + p.description).toLowerCase().includes(q)));
 }
+let chipLensTimer = 0;
 function renderChips() {
   const cats = CATEGORIES.filter(c => state.products.some(p => p.category === c && p.stock !== 0));
   const box = $('#chips');
   if (cats.length < 1) { box.hidden = true; return; }
   if (state.cat && !cats.includes(state.cat)) state.cat = '';
-  const oldLens = box.querySelector('.chip-lens');
-  const oldLeft = oldLens ? oldLens.style.left : '';
-  const oldWidth = oldLens ? oldLens.style.width : '';
   box.hidden = false;
-  box.innerHTML = `<span class="chip-lens" aria-hidden="true"></span>` + ['', ...cats].map(c => `<button class="chip ${c === state.cat ? 'on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : 'Все'}</button>`).join('');
-  const lens = box.querySelector('.chip-lens');
+
+  // Keep the same lens node alive: only the target changes, never recreate the animation.
+  let lens = box.querySelector('.chip-lens');
+  const hadLens = !!lens;
+  if (!lens) {
+    lens = document.createElement('span');
+    lens.className = 'chip-lens';
+    lens.setAttribute('aria-hidden', 'true');
+  }
+  const fragment = document.createDocumentFragment();
+  ['', ...cats].forEach(c => {
+    const button = document.createElement('button');
+    button.className = 'chip' + (c === state.cat ? ' on' : '');
+    button.dataset.cat = c;
+    button.textContent = c || 'Все';
+    fragment.appendChild(button);
+  });
+  box.replaceChildren(fragment, lens);
+
   const active = box.querySelector('.chip.on');
-  if (!lens || !active) return;
-  const place = (animate) => {
-    const left = active.offsetLeft;
-    const width = active.offsetWidth;
-    if (animate && oldLeft !== '') {
-      lens.style.left = oldLeft;
-      lens.style.width = oldWidth;
-      lens.classList.add('is-moving');
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        lens.style.left = left + 'px';
-        lens.style.width = width + 'px';
-      }));
-      lens.addEventListener('transitionend', () => lens.classList.remove('is-moving'), { once: true });
-    } else {
-      lens.style.transition = 'none';
-      lens.style.left = left + 'px';
-      lens.style.width = width + 'px';
-      requestAnimationFrame(() => { lens.style.transition = ''; });
-    }
-  };
-  place(oldLeft !== '' && oldLeft !== active.offsetLeft + 'px');
+  if (!active) return;
+  const x = active.offsetLeft;
+  const width = active.offsetWidth;
+  if (!hadLens) {
+    lens.style.transition = 'none';
+    lens.style.width = width + 'px';
+    lens.style.transform = 'translate3d(' + x + 'px,0,0)';
+    requestAnimationFrame(() => { lens.style.transition = ''; });
+  } else {
+    lens.classList.add('is-flowing');
+    lens.style.width = width + 'px';
+    lens.style.transform = 'translate3d(' + x + 'px,0,0)';
+    clearTimeout(chipLensTimer);
+    chipLensTimer = setTimeout(() => lens.classList.remove('is-flowing'), 680);
+  }
 }
 function renderGrid() {
   const g = $('#grid');
