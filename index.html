@@ -1841,13 +1841,25 @@ function setSnowDecorationsEnabled(value) {
   updateSnowOnCards();
 }
 function updateSnowOnCards() {
-  const cards = [...document.querySelectorAll('#grid .card:not(.custom):not(.sk)')];
-  cards.forEach(card => card.classList.remove('snow-dusted', 'snow-heavy'));
-  if (!snowDecorationsEnabled || !document.body.classList.contains('ny') || snowIntensity <= 0 || !cards.length) return;
+  const cards = document.querySelectorAll('#grid .card:not(.custom):not(.sk)');
+  const enabled = snowDecorationsEnabled && document.body.classList.contains('ny') && snowIntensity > 0;
+  if (!enabled || !cards.length) {
+    cards.forEach(card => card.classList.remove('snow-dusted', 'snow-heavy'));
+    return;
+  }
   const coverage = 0.12 + 0.58 * (snowIntensity / 100);
-  const chosen = cards.filter(() => Math.random() < coverage);
-  if (!chosen.length && snowIntensity >= 20) chosen.push(cards[Math.floor(Math.random() * cards.length)]);
-  chosen.forEach(card => { card.classList.add('snow-dusted'); if (snowIntensity >= 85) card.classList.add('snow-heavy'); });
+  let dusted = 0;
+  cards.forEach(card => {
+    const selected = Math.random() < coverage;
+    card.classList.toggle('snow-dusted', selected);
+    card.classList.toggle('snow-heavy', selected && snowIntensity >= 85);
+    if (selected) dusted++;
+  });
+  if (!dusted && snowIntensity >= 20) {
+    const card = cards[Math.floor(Math.random() * cards.length)];
+    card.classList.add('snow-dusted');
+    card.classList.toggle('snow-heavy', snowIntensity >= 85);
+  }
 }
 function snowSettingsHTML() {
   return `<section class="snow-settings">
