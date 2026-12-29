@@ -706,6 +706,23 @@ body.ny .welcome-row>.channel{
   backdrop-filter:blur(10px)!important;
 }
 
+
+/* Snow intensity control in admin */
+#admin .snow-settings{margin:0 0 14px;padding:13px 14px;border:1px solid rgba(192,132,252,.2);border-radius:16px;background:linear-gradient(120deg,rgba(139,92,246,.11),rgba(19,11,32,.28))}
+#admin .snow-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700}
+#admin .snow-settings-head strong{color:#d8b4fe;font-variant-numeric:tabular-nums}
+#admin .snow-range{display:block;width:100%;height:28px;margin:9px 0 2px;accent-color:#c23bff;cursor:pointer}
+#admin .snow-settings-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+/* A light dusting on selected controls — decorative and never blocks taps */
+body.ny .btn.primary,body.ny .chip.on,body.ny .icon-btn,body.ny .cart-bar{position:relative}
+body.ny .btn.primary::after,body.ny .chip.on::after,body.ny .icon-btn::after,body.ny .cart-bar::after{
+  content:"";position:absolute;left:9px;right:9px;top:-2px;height:5px;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(232,222,255,.68) 65%,transparent);
+  filter:blur(.35px);opacity:.78;pointer-events:none;
+}
+body.ny .icon-btn::after{left:7px;right:7px;top:0;height:4px}
+body.ny .cart-bar::after{left:18px;right:18px;top:0;height:6px;opacity:.72}
+
 </style>
 </head>
 <body>
@@ -1186,11 +1203,11 @@ async function loadAdmin() { state.adminProducts = (await api('/api/products?all
 function renderAdmin() {
   const s = sheet('admin'), list = state.adminProducts;
   if (!list.length) {
-    s.body.innerHTML = adminTabs('goods') + `<div class="empty">${I.big('<path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>')}<b>Здесь пока пусто</b>Добавьте первый товар — он сразу появится в каталоге.</div>`;
+    s.body.innerHTML = snowSettingsHTML() + adminTabs('goods') + `<div class="empty">${I.big('<path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>')}<b>Здесь пока пусто</b>Добавьте первый товар — он сразу появится в каталоге.</div>`;
     s.foot.innerHTML = `<button class="btn primary" data-act="new">Добавить товар</button>`; return;
   }
   s.foot.innerHTML = `<button class="btn primary" data-act="new">${I.plus} Добавить товар</button>`;
-  s.body.innerHTML = adminTabs('goods') + `<p class="hint">Нажмите на товар, чтобы изменить. Скрытые товары покупатели не видят.</p>` + list.map(p => `
+  s.body.innerHTML = snowSettingsHTML() + adminTabs('goods') + `<p class="hint">Нажмите на товар, чтобы изменить. Скрытые товары покупатели не видят.</p>` + list.map(p => `
     <div class="arow ${p.active ? '' : 'off'}" data-id="${p.id}">${phHTML(p)}
       <div class="ainfo" data-act="edit"><div class="aname">${esc(p.name)}</div>
         <div class="asub">${priceHTML(p)}${p.category ? ' · ' + esc(p.category) : ''}${p.stock === null ? '' : ' · ' + p.stock + ' шт.'}${p.active ? '' : ' · скрыт'}</div></div>
@@ -1281,6 +1298,9 @@ async function toggleProduct(id) {
 }
 
 /* ───── события ───── */
+document.addEventListener('input', e => {
+  if (e.target?.id === 'snowIntensity') setSnowIntensity(e.target.value);
+});
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) { closeTop(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1351,13 +1371,31 @@ async function toggleNY() {
   try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
   catch (e) { toast(e.message, 'error'); }
 }
+let snowIntensity = (() => { try { const n = Number(localStorage.getItem('niceshp_snow_intensity')); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 70; } catch { return 70; } })();
+function setSnowIntensity(value) {
+  snowIntensity = Math.max(0, Math.min(100, Number(value) || 0));
+  try { localStorage.setItem('niceshp_snow_intensity', String(snowIntensity)); } catch {}
+  const out = document.getElementById('snowIntensityValue');
+  if (out) out.textContent = snowIntensity + '%';
+}
+function snowSettingsHTML() {
+  return `<section class="snow-settings">
+    <div class="snow-settings-head"><span>❄️ Интенсивность снега</span><strong id="snowIntensityValue">${snowIntensity}%</strong></div>
+    <input id="snowIntensity" class="snow-range" type="range" min="0" max="100" step="5" value="${snowIntensity}" aria-label="Интенсивность снега">
+    <div class="snow-settings-scale"><span>Тихий снег</span><span>Сильный снег</span></div>
+  </section>`;
+}
 function snow() {
   const c = document.createElement('canvas'); c.id = 'snow'; document.body.prepend(c);
-  const x = c.getContext('2d'), f = Array.from({ length: 92 }, () => [Math.random(), Math.random(), 0.65 + Math.random() * 1.65, 0.28 + Math.random() * 0.42]);
-  let last = 0;
+  const x = c.getContext('2d'); let f = [], last = 0, applied = -1;
   requestAnimationFrame(function draw(t) {
     const dt = Math.min(50, t - last); last = t;
     if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+    const count = Math.round(92 * snowIntensity / 70);
+    if (count !== applied) {
+      applied = count;
+      f = Array.from({ length: count }, () => [Math.random(), Math.random(), 0.65 + Math.random() * 1.65, 0.28 + Math.random() * 0.42]);
+    }
     x.clearRect(0, 0, c.width, c.height);
     for (const p of f) {
       p[1] = (p[1] + dt * p[2] * 0.000018) % 1;
