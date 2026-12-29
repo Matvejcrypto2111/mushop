@@ -156,6 +156,14 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em
 .note{width:100%;min-height:84px;padding:13px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
   font-size:16px;resize:none;outline:0;margin-top:6px}
 .note:focus,.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.delivery-box{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.delivery-title{font-size:15px;font-weight:800;margin:0 2px 10px}
+.delivery-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.delivery-option{height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface-2);font-weight:700;color:var(--muted);transition:background .2s,border-color .2s,color .2s,opacity .2s}
+.delivery-option.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 12px rgba(34,230,255,.12)}
+.delivery-option:disabled{opacity:.34;cursor:not-allowed;filter:saturate(.35)}
+.delivery-unavailable{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:13px;text-align:center}
+.delivery-address{margin:12px 0 0}.delivery-address textarea{height:88px}
 .sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:16px;color:var(--muted)}
 .sum b{font-size:24px;font-weight:800;color:var(--text);letter-spacing:-.02em}
 .empty{text-align:center;padding:56px 24px;color:var(--muted)}
@@ -1113,6 +1121,7 @@ async function adminTab(tab) {
 }
 const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packing: 'Собирается', sent: 'Отправлен', done: 'Завершён', cancelled: 'Отменён' };
 const orderHTML = (o, admin) => `<div class="order"><b>#${o.id} · ${money(o.total)}</b><small>${new Date(o.created_at * 1000).toLocaleString('ru-RU')}${admin ? ` · ${esc(o.buyer)}${o.username ? ' @' + esc(o.username) : ''}` : ''}</small>
+  <small>Получение: ${o.delivery_method === 'delivery' ? '🚚 Доставка' : '🏃 Самовывоз'}${o.delivery_method === 'delivery' && o.address ? ' · ' + esc(o.address) : ''}</small>
   ${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
   ${admin ? `<select data-order="${o.id}" ${o.status === 'cancelled' ? 'disabled' : ''}>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select><label><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''}> Оплачен</label>`
     : `<em>${STATUSES[o.status]}${o.paid ? ' · оплачен' : ''}</em><button class="link" data-act="repeat" data-oid="${o.id}">Повторить заказ</button>${o.status === 'new' ? `<button class="link" data-act="send" data-oid="${o.id}">✉️ Отправить продавцу</button>` : ''}`}</div>`;
@@ -1159,7 +1168,8 @@ function sendToSeller(o) {
   if (!base || base.includes('your_username')) return toast('Продавец ещё не указал свой Telegram', 'error');
   let body = o.items.map((i, n) => `${n + 1}. ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`).join('\n');
   if (body.length > 1500) body = body.slice(0, 1500) + '\n…';
-  const text = `Здравствуйте! Мой заказ #${o.id}:\n\n${body}\n\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
+  const receive = o.delivery_method === 'delivery' ? `Доставка\nАдрес: ${o.address || 'не указан'}` : 'Самовывоз';
+  const text = `Здравствуйте! Мой заказ #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
   const url = `${base}?text=${encodeURIComponent(text)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
@@ -1177,9 +1187,9 @@ const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В нали
 const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ'];
 
 const state = {
-  cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true },
+  cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true, delivery_enabled: true },
   products: [], adminProducts: [], cart: loadCart(),
-  cat: '', q: '', comment: '', loaded: false, failed: false, sending: false, done: null,
+  cat: '', q: '', comment: '', deliveryMethod: 'pickup', deliveryAddress: '', loaded: false, failed: false, sending: false, done: null,
 };
 function loadCart() { try { return JSON.parse(localStorage.getItem('cart_v2')) || {}; } catch { return {}; } }
 function saveCart() { try { localStorage.setItem('cart_v2', JSON.stringify(state.cart)); } catch {} }
@@ -1444,14 +1454,22 @@ function renderCart() {
     s.foot.innerHTML = '';
     return;
   }
-  const keep = $('#cart .note') ? $('#cart .note').selectionStart : 0;
+  if (!state.cfg.delivery_enabled && state.deliveryMethod === 'delivery') state.deliveryMethod = 'pickup';
   s.body.innerHTML = items.map(p => `
     <div class="crow" data-key="${esc(p.key)}">${phHTML(p)}
       <div class="cinfo"><div class="cname">${esc(p.name)}${p.variant ? ` · ${esc(p.variant)}` : ''}</div><div class="cunit">${money(p.price)}</div>
         <div class="cbot"><div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${p.qty}</span><button data-act="inc" aria-label="Добавить ещё">${I.plus}</button></div>
         <b>${money(p.price * p.qty)}</b></div></div></div>`).join('')
-    + `<textarea class="note" id="note" maxlength="500" placeholder="Коментарий к заказу">${esc(state.comment)}</textarea>`;
-  void keep;
+    + `<section class="delivery-box">
+      <div class="delivery-title">Способ получения</div>
+      <div class="delivery-options">
+        <button type="button" class="delivery-option ${state.deliveryMethod === 'pickup' ? 'on' : ''}" data-act="delivery-method" data-method="pickup">Самовывоз</button>
+        <button type="button" class="delivery-option ${state.deliveryMethod === 'delivery' ? 'on' : ''}" data-act="delivery-method" data-method="delivery" ${state.cfg.delivery_enabled ? '' : 'disabled'}>Доставка</button>
+      </div>
+      ${state.cfg.delivery_enabled ? '' : '<div class="delivery-unavailable">Временно недоступна</div>'}
+      ${state.deliveryMethod === 'delivery' && state.cfg.delivery_enabled ? `<div class="field delivery-address"><label for="deliveryAddress">Адрес доставки</label><textarea id="deliveryAddress" maxlength="500" placeholder="Улица, дом, квартира, подъезд, этаж">${esc(state.deliveryAddress)}</textarea></div>` : ''}
+    </section>`;
+
   const n = cartCount();
   s.foot.innerHTML = `<div class="sum"><span>${n} ${plural(n, ['товар', 'товара', 'товаров'])}</span><b>${money(cartTotal())}</b></div>
     <button class="btn primary" data-act="order" ${state.sending ? 'disabled' : ''}>${state.sending ? '<span class="spin"></span>Отправляем' : 'Отправить заказ'}</button>`;
@@ -1461,9 +1479,11 @@ async function submitOrder() {
   if (!state.cfg.can_order) return toast('Откройте магазин через Telegram-бота, чтобы оформить заказ', 'error');
   state.sending = true; renderCart();
   try {
+    if (state.deliveryMethod === 'delivery' && !state.cfg.delivery_enabled) { state.deliveryMethod = 'pickup'; throw new Error('Доставка временно недоступна. Выберите самовывоз.'); }
+    if (state.deliveryMethod === 'delivery' && !state.deliveryAddress.trim()) { state.sending = false; renderCart(); return toast('Укажите адрес доставки', 'error'); }
     const items = cartItems().map(i => ({ id: i.id, variant: i.variant, qty: i.qty }));
-    const res = await api('/api/order', { method: 'POST', body: { items, comment: state.comment, req_id: (state.reqId ||= Date.now().toString(36) + Math.random().toString(36).slice(2)) } });
-    state.reqId = null; state.cart = {}; saveCart(); loadProducts(); state.comment = ''; state.done = { id: res.order_id, order: res.order };
+    const res = await api('/api/order', { method: 'POST', body: { items, delivery_method: state.deliveryMethod, address: state.deliveryMethod === 'delivery' ? state.deliveryAddress.trim() : '', req_id: (state.reqId ||= Date.now().toString(36) + Math.random().toString(36).slice(2)) } });
+    state.reqId = null; state.cart = {}; saveCart(); loadProducts(); state.comment = ''; state.deliveryMethod = 'pickup'; state.deliveryAddress = ''; state.done = { id: res.order_id, order: res.order };
     sendToSeller(res.order);
     hap('success');
   } catch (e) {
@@ -1515,7 +1535,7 @@ async function openAdmin() {
   openSheet('admin');
   const s = sheet('admin');
   s.title.textContent = 'Управление';
-  s.actions.innerHTML = `<button class="link" data-act="ny">❄️ Новый год</button>`;
+  s.actions.innerHTML = `<button class="link" data-act="delivery-toggle">🚚 Доставка · ${state.cfg.delivery_enabled ? 'Вкл.' : 'Выкл.'}</button><button class="link" data-act="ny">❄️ Новый год</button>`;
   s.body.innerHTML = '<div class="empty"><span class="spin" style="display:inline-block;color:var(--muted)"></span></div>';
   try { await loadAdmin(); } catch (e) { s.body.innerHTML = `<div class="empty"><b>Не получилось загрузить</b>${esc(e.message)}</div>`; }
 }
@@ -1635,6 +1655,11 @@ document.addEventListener('click', e => {
   else if (act === 'addvar') $('#vars').insertAdjacentHTML('beforeend', varRow());
   else if (act === 'delvar') b.parentElement.remove();
   else if (act === 'ny') toggleNY();
+  else if (act === 'delivery-toggle') toggleDelivery();
+  else if (act === 'delivery-method') {
+    if (b.dataset.method === 'delivery' && !state.cfg.delivery_enabled) return;
+    state.deliveryMethod = b.dataset.method === 'delivery' ? 'delivery' : 'pickup'; renderCart();
+  }
   else if (act === 'snow-decor-toggle') setSnowDecorationsEnabled(!snowDecorationsEnabled);
   else if (act === 'tocart') { closeSheet('detail'); openCart(); }
   else if (act === 'clear') { state.cart = {}; saveCart(); document.querySelectorAll('.card .ctl').forEach(el => { el.innerHTML = ctlHTML(+el.closest('.card').dataset.id); }); renderBar(); renderCart(); }
@@ -1668,7 +1693,7 @@ $('#q').addEventListener('input', e => { state.q = e.target.value; renderGrid();
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#cartBar').addEventListener('click', () => { hap(); openCart(); });
 $('#adminBtn').addEventListener('click', () => { hap(); openAdmin(); });
-document.addEventListener('input', e => { if (e.target.id === 'note') state.comment = e.target.value; });
+document.addEventListener('input', e => { if (e.target.id === 'note') state.comment = e.target.value; if (e.target.id === 'deliveryAddress') state.deliveryAddress = e.target.value; });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'fFile' || !formState) return;
   const files = [...(e.target.files || [])]; if (!files.length) return;
@@ -1693,6 +1718,19 @@ async function toggleNY() {
   const fd = new FormData(); fd.append('on', state.cfg.new_year ? 0 : 1);
   try { await api('/api/newyear', { method: 'POST', form: fd }); state.cfg.new_year = !state.cfg.new_year; applyNY(); updateSnowOnCards(); toast(state.cfg.new_year ? 'Новогодний дизайн включён' : 'Обычный дизайн включён'); }
   catch (e) { toast(e.message, 'error'); }
+}
+async function toggleDelivery() {
+  const next = !state.cfg.delivery_enabled;
+  const fd = new FormData(); fd.append('on', next ? 1 : 0);
+  try {
+    const result = await api('/api/delivery', { method: 'POST', form: fd });
+    state.cfg.delivery_enabled = !!result.delivery_enabled;
+    if (!state.cfg.delivery_enabled) state.deliveryMethod = 'pickup';
+    const action = sheet('admin').actions;
+    action.innerHTML = `<button class="link" data-act="delivery-toggle">🚚 Доставка · ${state.cfg.delivery_enabled ? 'Вкл.' : 'Выкл.'}</button><button class="link" data-act="ny">❄️ Новый год</button>`;
+    if (isOpen('cart')) renderCart();
+    toast(state.cfg.delivery_enabled ? 'Доставка включена' : 'Доставка временно отключена');
+  } catch (e) { toast(e.message, 'error'); }
 }
 let refreshSnowAnimation = () => {};
 let snowIntensity = (() => { try { const n = Number(localStorage.getItem('niceshp_snow_intensity')); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 70; } catch { return 70; } })();
