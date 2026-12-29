@@ -1529,23 +1529,41 @@ function showClosed() {
   document.body.append(el);
 }
 
+const apiGetInFlight = new Map();
+
 async function api(path, { method = 'GET', body, form } = {}) {
-  const headers = {};
-  if (tg && tg.initData) headers['X-Init-Data'] = tg.initData;
-  let payload;
-  if (form) payload = form;
-  else if (body) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
-  let r;
-  try { r = await fetch(API_URL + path, { method, headers, body: payload }); }
-  catch { if (!state.products.length) showClosed(); const e = new Error('Нет соединения с сервером. Проверьте интернет.'); e.status = 0; throw e; }
-  if (r.status >= 502 && !state.products.length) showClosed();
-  let data = null; try { data = await r.json(); } catch {}
-  if (!r.ok) {
-    const d = data && data.detail;
-    const e = new Error(typeof d === 'string' ? d : Array.isArray(d) ? 'Проверьте введённые данные' : (d && d.message) || 'Ошибка сервера');
-    e.status = r.status; e.data = d; throw e;
-  }
-  return data;
+  method = String(method).toUpperCase();
+  const requestKey = method + ' ' + path;
+  if (method === 'GET' && apiGetInFlight.has(requestKey)) return apiGetInFlight.get(requestKey);
+
+  const request = (async () => {
+    const headers = {};
+    if (tg && tg.initData) headers['X-Init-Data'] = tg.initData;
+    let payload;
+    if (form) payload = form;
+    else if (body) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+    let r;
+    try { r = await fetch(API_URL + path, { method, headers, body: payload }); }
+    catch { if (!state.products.length) showClosed(); const e = new Error('Нет соединения с сервером. Проверьте интернет.'); e.status = 0; throw e; }
+    if (r.status >= 502 && !state.products.length) showClosed();
+    let data = null; try { data = await r.json(); } catch {}
+    if (!r.ok) {
+      const d = data && data.detail;
+      const e = new Error(typeof d === 'string' ? d : Array.isArray(d) ? 'Проверьте введённые данные' : (d && d.message) || 'Ошибка сервера');
+      e.status = r.status; e.data = d; throw e;
+    }
+    // Успешная запись делает ранее запрошенные GET потенциально устаревшими.
+    if (method !== 'GET') apiGetInFlight.clear();
+    return data;
+  })();
+
+  if (method !== 'GET') return request;
+  apiGetInFlight.set(requestKey, request);
+  request.then(
+    () => { if (apiGetInFlight.get(requestKey) === request) apiGetInFlight.delete(requestKey); },
+    () => { if (apiGetInFlight.get(requestKey) === request) apiGetInFlight.delete(requestKey); }
+  );
+  return request;
 }
 
 function toast(msg, kind = '') {
@@ -1788,9 +1806,13 @@ function restoreProductsCache() {
   }
 }
 
+let productsLoadSeq = 0;
+
 async function loadProducts() {
+  const requestId = ++productsLoadSeq;
   try {
     const items = await api('/api/products');
+    if (requestId !== productsLoadSeq) return;
     if (!Array.isArray(items)) throw new Error('Сервер вернул некорректный каталог');
     state.products = items.map(unpack);
     try { localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch {}
@@ -1799,10 +1821,12 @@ async function loadProducts() {
     state.failed = false;
     saveCart();
   } catch (e) {
+    if (requestId !== productsLoadSeq) return;
     state.failed = !state.products.length;
     if (state.products.length) state.failed = false;
     else if (e.status !== 0) toast(e.message, 'error');
   }
+  if (requestId !== productsLoadSeq) return;
   state.loaded = true;
   renderChips(); renderGrid(); renderBar();
 }
@@ -1975,7 +1999,14 @@ async function openAdmin() {
   s.body.innerHTML = '<div class="empty"><span class="spin" style="display:inline-block;color:var(--muted)"></span></div>';
   try { await loadAdmin(); } catch (e) { s.body.innerHTML = `<div class="empty"><b>Не получилось загрузить</b>${esc(e.message)}</div>`; }
 }
-async function loadAdmin() { state.adminProducts = (await api('/api/products?all=1')).map(unpack); renderAdmin(); }
+let adminLoadSeq = 0;
+async function loadAdmin() {
+  const requestId = ++adminLoadSeq;
+  const items = await api('/api/products?all=1');
+  if (requestId !== adminLoadSeq) return;
+  state.adminProducts = items.map(unpack);
+  renderAdmin();
+}
 function renderAdmin() {
   const s = sheet('admin'), list = state.adminProducts;
   if (!list.length) {
