@@ -766,6 +766,67 @@ body.ny #shopName::after{
   body.ny #shopName,body.ny #shopName::after{animation:none}
 }
 
+
+/* Fix: the floating cart must remain fixed to the viewport */
+body.ny .cart-bar{
+  position:fixed!important;
+  left:auto!important;right:16px!important;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+  z-index:15!important;
+  margin:0!important;
+}
+@media(max-width:390px){
+  body.ny .cart-bar{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+}
+/* Softer, irregular snow dusting — no thick white strips */
+body.ny .btn.primary::after,
+body.ny .chip.on::after,
+body.ny .icon-btn::after,
+body.ny .cart-bar::after{
+  content:"";
+  position:absolute;left:12px;right:12px;top:-2px;height:4px;
+  border-radius:55% 45% 65% 35%;
+  background:
+    radial-gradient(ellipse at 12% 65%,rgba(255,255,255,.92) 0 2px,transparent 3px),
+    radial-gradient(ellipse at 38% 30%,rgba(244,235,255,.82) 0 1.7px,transparent 3px),
+    radial-gradient(ellipse at 68% 55%,rgba(255,255,255,.88) 0 2px,transparent 3px),
+    radial-gradient(ellipse at 91% 28%,rgba(238,226,255,.75) 0 1.5px,transparent 3px);
+  filter:drop-shadow(0 1px 2px rgba(255,255,255,.25));
+  opacity:.72;pointer-events:none;
+}
+body.ny .cart-bar::after{left:16px;right:16px;top:-1px;height:5px}
+body.ny .icon-btn::after{left:6px;right:6px;top:0;height:4px}
+/* Liquid-glass category selection: soft merge, swell and settle */
+.chips{position:relative;isolation:isolate}
+.chip{
+  position:relative;overflow:hidden;
+  transition:background .38s cubic-bezier(.22,.8,.2,1),color .3s ease,
+    border-color .3s ease,box-shadow .38s ease,transform .38s cubic-bezier(.2,.85,.25,1);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.chip::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.23),rgba(255,255,255,.025) 48%,rgba(194,59,255,.12));
+  opacity:0;transform:scaleX(.72);filter:blur(7px);
+  transition:opacity .35s ease,transform .45s cubic-bezier(.2,.85,.25,1),filter .45s ease;
+}
+.chip.on{
+  transform:scale(1.035);
+  background:linear-gradient(120deg,rgba(146,65,232,.88),rgba(194,59,255,.76))!important;
+  color:#fff!important;border-color:rgba(232,204,255,.55)!important;
+  box-shadow:0 5px 18px rgba(157,65,255,.25),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -5px 12px rgba(67,14,112,.16)!important;
+}
+.chip.on::before{opacity:1;transform:scaleX(1);filter:blur(0)}
+.chip:active{transform:scale(.94);filter:blur(.15px)}
+@keyframes liquidSettle{
+  0%{border-radius:999px;transform:scale(.94,1.08);filter:blur(1px)}
+  42%{border-radius:46% 54% 50% 50% / 54% 46% 54% 46%;transform:scale(1.07,.96);filter:blur(0)}
+  72%{border-radius:999px;transform:scale(.99,1.02)}
+  100%{border-radius:999px;transform:scale(1.035)}
+}
+.chip.on{animation:liquidSettle .52s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.chip,.chip::before{transition:none!important}.chip.on{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1457,39 +1518,37 @@ function updateGreeting() {
   if (hour >= 23 || hour < 6) {
     period = 'night';
     options = [
-      ['Тоже не спится?', 'Заглянем, что интересного есть сегодня', '🌙'],
-      ['Ночная смена? Привет!', 'Мы на связи даже поздним вечером', '✨'],
-      ['Привет, полуночник!', 'Пусть ночь принесёт приятные находки', '🌌'],
-      ['Пока город спит…', 'Самое время заглянуть в каталог', '🌙'],
+      ['Тоже не спится?', '🌙'],
+      ['Ночная смена?', '✨'],
+      ['Пока город спит…', '🌌'],
+      ['Время ночных находок', '🌙'],
     ];
   } else if (hour < 12) {
     period = 'morning';
     options = [
-      ['Доброе утро!', 'Пусть день начнётся с приятных находок', '☀️'],
-      ['С добрым утром!', 'Загляните — возможно, вас кое-что ждёт', '🌷'],
-      ['Утро доброе! Приветствуем', 'Выбирайте то, что поднимает настроение', '☕'],
+      ['Доброе утро!', '☀️'],
+      ['С добрым утром!', '🌷'],
+      ['Утро доброе!', '☕'],
     ];
   } else if (hour < 18) {
     period = 'day';
     options = [
-      ['Добрый день!', 'Рады видеть вас в NICEshp', '✨'],
-      ['Приветствую!', 'Самое время раскумариться', '💜'],
-      ['Привет! Хорошего дня', 'Пусть покупки радуют', '🌤️'],
+      ['Добрый день!', '✨'],
+      ['Самый добрый день!', '💜'],
+      ['Приятного дня!', '🌤️'],
     ];
   } else {
     period = 'evening';
     options = [
-      ['Добрый вечер!', 'Устройтесь поудобнее и загляните в каталог', '🌙'],
-      ['Вечер добрый! Привет', 'Пусть вечер будет приятным', '✨'],
-      ['Рады вечерней встрече!', 'Для хорошего настроения есть кое-что интересное', '💜'],
+      ['Вечер добрый!', '🌙'],
     ];
   }
   if (period === greetingPeriod) return;
   greetingPeriod = period;
   const dayIndex = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86_400_000);
-  const [title, subtitle, emoji] = options[dayIndex % options.length];
+  const [title, emoji] = options[dayIndex % options.length];
   $('#hello').innerHTML = `<span class="hello-mark" aria-hidden="true"></span>
-    <span class="hello-copy"><span class="hello-main">${title}</span><span class="hello-sub">${subtitle}</span></span>
+    <span class="hello-copy"><span class="hello-main">${title}</span><span class="hello-sub">Время раскумариться</span></span>
     <span class="hello-emoji" aria-hidden="true">${emoji}</span>`;
 }
 
