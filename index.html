@@ -1834,8 +1834,12 @@ function snowSettingsHTML() {
 function snow() {
   const c = document.createElement('canvas'); c.id = 'snow'; document.body.prepend(c);
   const x = c.getContext('2d');
+  const lowPowerDevice = (navigator.hardwareConcurrency || 8) <= 4 ||
+    (navigator.deviceMemory || 8) <= 4 ||
+    navigator.connection?.saveData === true;
   let f = [], last = 0, applied = -1, rafId = 0, timerId = 0;
-  const frameDelay = 1000 / 30;
+  const frameDelay = 1000 / (lowPowerDevice ? 24 : 30);
+  const maxParticles = lowPowerDevice ? 220 : 420;
   const active = () => !document.hidden && document.body.classList.contains('ny') && snowIntensity > 0;
   function schedule() {
     if (!active() || rafId || timerId) return;
@@ -1851,7 +1855,7 @@ function snow() {
     last = t;
     if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
     const level = snowIntensity / 100;
-    const count = Math.round(92 * snowIntensity / 70 * (1 + 2.2 * level * level * level));
+    const count = Math.min(maxParticles, Math.round(92 * snowIntensity / 70 * (1 + 2.2 * level * level * level)));
     if (count !== applied) {
       applied = count;
       f = Array.from({ length: count }, () => [Math.random(), Math.random(), 0.65 + Math.random() * 1.65, 0.28 + Math.random() * 0.42]);
