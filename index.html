@@ -902,6 +902,45 @@ body.ny .chip-lens::after{background:
   background:rgba(190,158,230,.16)!important;
   border-color:rgba(207,181,239,.24)!important;
 }
+
+
+/* NICEshp filter lens: a clearly defined violet edge with a restrained outer glow */
+#chips .chip-lens{
+  box-sizing:border-box!important;
+  border:1.5px solid rgba(222,190,255,.88)!important;
+  outline:1px solid rgba(194,59,255,.34);
+  outline-offset:-2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.34),
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    0 0 0 1px rgba(194,59,255,.22),
+    0 0 7px 1px rgba(194,59,255,.42),
+    0 0 17px 2px rgba(157,93,255,.24),
+    0 3px 12px rgba(116,65,190,.16)!important;
+}
+#chips .chip-lens::after{
+  filter:blur(9px)!important;
+  opacity:.48!important;
+}
+#chips .chip-lens.is-flowing{
+  border-color:rgba(232,210,255,.96)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    0 0 0 1px rgba(194,59,255,.28),
+    0 0 8px 1px rgba(194,59,255,.48),
+    0 0 19px 3px rgba(157,93,255,.28)!important;
+}
+body.ny #chips .chip-lens{
+  border-color:rgba(232,210,255,.94)!important;
+  outline-color:rgba(194,59,255,.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 0 0 1px rgba(255,255,255,.10),
+    0 0 0 1px rgba(194,59,255,.26),
+    0 0 8px 1px rgba(194,59,255,.46),
+    0 0 18px 2px rgba(157,93,255,.26)!important;
+}
+
 </style>
 </head>
 <body>
