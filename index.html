@@ -1344,6 +1344,71 @@ body:not(.ny) #chips .chip-lens{
   outline:0!important;
 }
 
+
+/* NICEshp: refined category glow and restrained primary actions */
+#chips .chip-lens{
+  border:1px solid rgba(216,180,254,.42)!important;
+  outline:0!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(35,12,58,.20),
+    0 0 9px 1px rgba(177,70,255,.28),
+    0 0 15px 2px rgba(151,65,255,.12)!important;
+}
+#chips .chip-lens::after{
+  inset:-14px -20px!important;
+  background:
+    radial-gradient(ellipse 48% 76% at 50% 50%,rgba(180,120,255,.15),transparent 76%),
+    radial-gradient(ellipse 25% 58% at 8% 52%,rgba(206,160,255,.10),transparent 78%),
+    radial-gradient(ellipse 25% 58% at 92% 48%,rgba(206,160,255,.10),transparent 78%)!important;
+  filter:blur(16px)!important;
+  opacity:.46!important;
+}
+#chips .chip-lens.is-flowing{
+  border-color:rgba(232,210,255,.72)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.34),
+    inset 0 -1px 0 rgba(35,12,58,.18),
+    0 0 10px 1px rgba(177,70,255,.34),
+    0 0 18px 3px rgba(151,65,255,.15)!important;
+}
+#chips .chip-lens.is-flowing::after{opacity:.54!important;filter:blur(17px)!important}
+body:not(.ny) #chips .chip-lens{border-color:transparent!important}
+body.ny #chips .chip-lens{border-color:rgba(232,210,255,.58)!important}
+
+/* Secondary category chips stay quiet; only the selected lens carries the glow. */
+#chips .chip:not(.on){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+
+/* Main purchase actions: glass highlight + compact contact glow + quiet ambient glow. */
+.buy:not(:disabled),.btn.primary:not(:disabled){
+  border:1px solid rgba(221,190,255,.34)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(35,12,58,.22),
+    0 0 10px rgba(177,70,255,.24),
+    0 0 30px rgba(151,65,255,.10)!important;
+}
+.buy:not(:disabled):active,.btn.primary:not(:disabled):active{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(35,12,58,.20),
+    0 0 12px rgba(177,70,255,.28),
+    0 0 30px rgba(151,65,255,.12)!important;
+}
+
+/* Cart glow stays below the bar and does not tint its quantity badge. */
+.cart-bar{
+  isolation:isolate;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(20,5,45,.20),
+    0 4px 14px var(--accent-glow),
+    0 12px 30px rgba(101,31,255,.10)!important;
+}
+
 </style>
 </head>
 <body>
