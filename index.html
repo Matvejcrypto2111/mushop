@@ -1180,7 +1180,7 @@ const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packi
 const orderHTML = (o, admin) => `<div class="order"><b>#${o.id} · ${money(o.total)}</b><small>${new Date(o.created_at * 1000).toLocaleString('ru-RU')}${admin ? ` · ${esc(o.buyer)}${o.username ? ' @' + esc(o.username) : ''}` : ''}</small>
   <small>Получение: ${o.is_preorder ? '✦ Под заказ' : o.delivery_method === 'delivery' ? '🚚 Доставка' : '🏃 Самовывоз'}${!o.is_preorder && o.delivery_method === 'delivery' && o.address ? ' · ' + esc(o.address) : ''}</small>
   ${o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `<small>Доставка: ${money(o.delivery_fee)}</small>` : ''}
-  ${o.is_preorder ? '<small>✦ Отдельный заказ под заказ</small>' : ''}${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
+  ${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
   ${admin ? `<select data-order="${o.id}" ${o.status === 'cancelled' ? 'disabled' : ''}>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select><label><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''}> Оплачен</label>`
     : `<em>${STATUSES[o.status]}${o.paid ? ' · оплачен' : ''}</em><button class="link" data-act="repeat" data-oid="${o.id}">Повторить заказ</button>${o.status === 'new' ? `<button class="link" data-act="send" data-oid="${o.id}">✉️ Отправить продавцу</button>` : ''}`}</div>`;
 let mine = [];
@@ -1469,7 +1469,7 @@ function renderGrid() {
       ${sale(p) ? `<span class="sale">−${sale(p)}%</span>` : ''}
       <div class="info">${p.category ? `<span class="cat ${p.category === 'Под заказ' ? 'preorder-cat' : ''}">${esc(p.category)}</span>` : ''}<h3>${esc(p.name)}</h3>${flvHTML(p)}
       ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ''}
-      <div class="row"><span class="price">${priceHTML(p)}</span>${p.stock === null ? '' : `<small>${p.stock} шт.</small>`}</div>
+      <div class="row"><span class="price">${priceHTML(p)}</span>${p.category === 'Под заказ' || p.stock === null ? '' : `<small>${p.stock} шт.</small>`}</div>
       <div class="ctl">${ctlHTML(p.id)}</div></div>
     </article>`).join('');
   updateSnowOnCards();
@@ -1578,7 +1578,7 @@ async function submitOrder() {
       state.cfg.delivery_enabled = false; state.deliveryMethod = 'pickup';
     }
     if (e.status === 409 && e.data && e.data.missing) {
-      e.data.missing.forEach(id => Object.keys(state.cart).forEach(k => { if (keyId(k) === id) delete state.cart[k]; })); saveCart();
+      e.data.missing.forEach(id => Object.keys(cartFor(mode)).forEach(k => { if (keyId(k) === id) delete cartFor(mode)[k]; })); saveCart();
       await loadProducts();
     }
     toast(e.message, 'error');
