@@ -1539,7 +1539,7 @@ function openCart(mode = 'normal') {
 function renderCart() {
   const mode = state.activeCartMode, preorder = mode === 'preorder';
   const s = sheet('cart'), items = cartItems(mode);
-  s.title.textContent = preorder ? '✦ Корзина под заказ' : 'Корзина';
+  s.title.textContent = preorder ? '✦ Корзина' : 'Корзина';
   s.actions.innerHTML = items.length && !state.done ? `<button class="link" data-act="clear">Очистить</button>` : '';
   if (state.done) {
     s.actions.innerHTML = '';
@@ -1633,7 +1633,7 @@ function renderOptions(p = state.products.find(x => x.id === detailId)) {
       <div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${n}</span><button data-act="inc" aria-label="Добавить ещё" ${n >= maxQty(key, p) ? 'disabled' : ''}>${I.plus}</button></div></div>`;
   }).join('');
   const mode = isPreorderProduct(p) ? 'preorder' : 'normal';
-  sheet('detail').foot.innerHTML = `<button class="btn primary" data-act="tocart" ${cartCount(mode) ? '' : 'disabled'}>Перейти в ${mode === 'preorder' ? 'корзину под заказ' : 'корзину'} · ${money(cartTotal(mode))}</button>`;
+  sheet('detail').foot.innerHTML = `<button class="btn primary" data-act="tocart" ${cartCount(mode) ? '' : 'disabled'}>Перейти в корзину · ${money(cartTotal(mode))}</button>`;
 }
 
 /* ───── управление товарами ───── */
