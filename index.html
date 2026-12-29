@@ -1437,7 +1437,14 @@ function renderBar(bump) {
   bar.setAttribute('aria-label', `Открыть корзину. Товаров: ${n}. Сумма: ${money(cartTotal())}`);
   if (bump) { const b = $('#cbCount'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
-function openCart() { renderCart(); openSheet('cart'); renderBar(); }
+function openCart() {
+  renderCart(); openSheet('cart'); renderBar();
+  api('/api/config').then(cfg => {
+    state.cfg = { ...state.cfg, ...cfg };
+    if (!state.cfg.delivery_enabled && state.deliveryMethod === 'delivery') state.deliveryMethod = 'pickup';
+    if (isOpen('cart')) renderCart();
+  }).catch(() => {});
+}
 function renderCart() {
   const s = sheet('cart'), items = cartItems();
   s.title.textContent = 'Корзина';
@@ -1488,6 +1495,9 @@ async function submitOrder() {
     hap('success');
   } catch (e) {
     hap('error');
+    if (e.status === 409 && String(e.message).toLowerCase().includes('доставка временно недоступна')) {
+      state.cfg.delivery_enabled = false; state.deliveryMethod = 'pickup';
+    }
     if (e.status === 409 && e.data && e.data.missing) {
       e.data.missing.forEach(id => Object.keys(state.cart).forEach(k => { if (keyId(k) === id) delete state.cart[k]; })); saveCart();
       await loadProducts();
