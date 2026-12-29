@@ -990,6 +990,23 @@ body.ny #chips .chip-lens{
 }
 #chips .chip-lens{top:13px!important;}
 
+
+/* NICEshp: subtle violet halo on add-to-cart buttons */
+.buy:not(:disabled){
+  border:1px solid rgba(221,174,255,.34)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 5px rgba(194,59,255,.20),
+    0 0 11px rgba(194,59,255,.13)!important;
+  transition:box-shadow .25s ease,border-color .25s ease,transform .2s ease;
+}
+.buy:not(:disabled):active{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 0 7px rgba(194,59,255,.26),
+    0 0 14px rgba(194,59,255,.17)!important;
+}
+.buy:disabled{box-shadow:none!important;border-color:transparent!important;}
 </style>
 </head>
 <body>
