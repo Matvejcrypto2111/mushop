@@ -1026,6 +1026,34 @@ body.ny #chips .chip-lens{
     0 0 14px rgba(194,59,255,.17)!important;
 }
 .buy:disabled{box-shadow:none!important;border-color:transparent!important;}
+
+/* NICEshp: keep the glass look while reducing GPU blur on low-power devices */
+html.low-power-device .top::before{
+  -webkit-backdrop-filter:blur(7px) saturate(1.15)!important;
+  backdrop-filter:blur(7px) saturate(1.15)!important;
+}
+html.low-power-device .chip{
+  -webkit-backdrop-filter:blur(6px)!important;
+  backdrop-filter:blur(6px)!important;
+}
+html.low-power-device .chip-lens{
+  -webkit-backdrop-filter:blur(8px) saturate(1.2)!important;
+  backdrop-filter:blur(8px) saturate(1.2)!important;
+}
+html.low-power-device #admin .tabs,
+html.low-power-device #admin .p-foot{
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
+html.low-power-device .gallery-arrow{
+  -webkit-backdrop-filter:blur(4px)!important;
+  backdrop-filter:blur(4px)!important;
+}
+html.low-power-device .welcome-row>.hello,
+html.low-power-device .welcome-row>.channel{
+  -webkit-backdrop-filter:blur(7px)!important;
+  backdrop-filter:blur(7px)!important;
+}
 </style>
 </head>
 <body>
@@ -1837,6 +1865,7 @@ function snow() {
   const lowPowerDevice = (navigator.hardwareConcurrency || 8) <= 4 ||
     (navigator.deviceMemory || 8) <= 4 ||
     navigator.connection?.saveData === true;
+  document.documentElement.classList.toggle('low-power-device', lowPowerDevice);
   let f = [], last = 0, applied = -1, rafId = 0, timerId = 0;
   const frameDelay = 1000 / (lowPowerDevice ? 24 : 30);
   const maxParticles = lowPowerDevice ? 220 : 420;
