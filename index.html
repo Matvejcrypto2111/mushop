@@ -1306,6 +1306,21 @@ body:not(.ny) .chip:not(.on){
   border-color:transparent!important;
   box-shadow:none!important;
 }
+
+/* Keep the empty catalogue area on the same background as the page */
+html,body{
+  min-height:100%;
+  background:var(--bg);
+}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+}
+#app{
+  min-height:100vh;
+  min-height:100dvh;
+  background:var(--bg);
+}
 </style>
 </head>
 <body>
