@@ -758,7 +758,7 @@ function renderCart() {
   }
   if (!items.length) {
     s.body.innerHTML = `<div class="empty">${I.big('<path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>')}<b>Корзина пуста</b>Добавьте товары из каталога.</div>`;
-    s.foot.innerHTML = `<button class="btn" data-close>Вернуться в каталог</button>`;
+    s.foot.innerHTML = '';
     return;
   }
   const keep = $('#cart .note') ? $('#cart .note').selectionStart : 0;
