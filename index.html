@@ -1329,6 +1329,21 @@ body{
 body.ny #app{
   background:transparent!important;
 }
+
+/* NICEshp: regular theme category chips must have no visible button edges */
+body:not(.ny) #chips .chip,
+body:not(.ny) #chips .chip:not(.on),
+body:not(.ny) #chips .chip.on{
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body:not(.ny) #chips .chip-lens{
+  border:0!important;
+  outline:0!important;
+}
+
 </style>
 </head>
 <body>
