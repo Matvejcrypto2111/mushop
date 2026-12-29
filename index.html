@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Магазин</title>
+<title>NICEshp</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -278,7 +278,7 @@ body.ny .price{color:#f3eefb}
 html{background:radial-gradient(90% 45% at 0 0,rgba(138,43,226,.28),transparent 70%),radial-gradient(80% 40% at 100% 55%,rgba(194,59,255,.14),transparent 70%),var(--bg) fixed}
 body,body.ny{background:transparent}
 #shopName{font-style:italic;font-weight:900;text-transform:none;background:linear-gradient(180deg,#fff 35%,#c23bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#shopName::before{content:"👑 ";-webkit-text-fill-color:initial}
+
 .card{position:relative;box-shadow:0 0 14px rgba(138,43,226,.18)}
 .buy,.btn.primary,body.ny .buy,body.ny .btn.primary{background:linear-gradient(120deg,#7b1fe0,#d63cff);color:#fff;box-shadow:0 0 16px var(--accent-glow)}
 .buy:disabled{background:var(--surface-2);color:var(--muted);box-shadow:none}
@@ -592,21 +592,16 @@ body{padding-bottom:92px}
 }
 @media(prefers-reduced-motion:reduce){.welcome-row .channel{transition:none}}
 
-/* ───── NICEshp New Year: delicate festive details ───── */
-.ny-garland{position:fixed;z-index:8;top:0;left:0;width:100%;height:26px;padding:0 2px;pointer-events:none;opacity:.72}
-.ny-garland svg{display:block;width:100%;height:100%;overflow:visible}
-.ny-wire{fill:none;stroke:rgba(192,165,224,.42);stroke-width:1}
-.ny-lights circle{stroke:rgba(255,255,255,.28);stroke-width:.55;animation:nyTwinkle 3.8s ease-in-out infinite alternate}
-.ny-lights circle:nth-child(3n+1){fill:#d7b6ff;filter:drop-shadow(0 0 3px rgba(194,120,255,.48))}
-.ny-lights circle:nth-child(3n+2){fill:#e9e3ff;filter:drop-shadow(0 0 3px rgba(215,205,255,.42));animation-delay:.9s}
-.ny-lights circle:nth-child(3n){fill:#d9c9b0;filter:drop-shadow(0 0 3px rgba(220,195,160,.32));animation-delay:1.7s}
-@keyframes nyTwinkle{from{opacity:.55}to{opacity:1}}
+/* ───── NICEshp New Year: subtle winter logo treatment ───── */
+@keyframes nyLogoGlow{0%,100%{filter:drop-shadow(0 0 2px rgba(192,132,252,.18))}50%{filter:drop-shadow(0 0 7px rgba(192,132,252,.42))}}
+body.ny #shopName{position:relative;letter-spacing:-.045em;background:linear-gradient(100deg,#fff 8%,#e9d8ff 48%,#c084fc 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+body.ny #shopName::after{content:"✧";display:inline-block;margin-left:5px;font-size:.55em;vertical-align:top;color:#d9c2ff;-webkit-text-fill-color:#d9c2ff;animation:nyLogoGlow 3.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){body.ny #shopName::after{animation:none}}
 body.ny .hello{border-color:rgba(192,132,252,.3);background:linear-gradient(110deg,rgba(139,92,246,.11),rgba(19,11,32,.34))}
 body.ny .hello-mark{background:#d7b6ff;box-shadow:0 0 9px rgba(194,120,255,.52)}
 body.ny .channel{border-color:rgba(192,132,252,.42);box-shadow:0 0 13px rgba(194,59,255,.18)}
 body.ny .card{border-color:rgba(192,132,252,.2)}
 body.ny .chip.on{border-color:rgba(192,132,252,.58)}
-@media(prefers-reduced-motion:reduce){.ny-lights circle{animation:none}}
 
 /* Final New Year balance: keep NICEshp violet identity */
 body.ny .channel,body.ny .hello{box-shadow:0 4px 16px rgba(120,55,180,.09),inset 0 1px 0 rgba(255,255,255,.025)}
@@ -660,7 +655,7 @@ body.ny .price{color:#f3eefb;text-shadow:0 0 10px rgba(194,59,255,.24)}
 <div id="app">
   <header class="top">
     <div class="top-row">
-      <h1 id="shopName">Магазин</h1>
+      <h1 id="shopName">NICEshp</h1>
       <button class="icon-btn" id="adminBtn" aria-label="Управление товарами" hidden></button>
     </div>
     <label class="search"><span id="searchIcon"></span><input id="q" type="search" placeholder="Найти товар" enterkeyhint="search" autocomplete="off"></label>
@@ -824,7 +819,7 @@ const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В нали
 const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ'];
 
 const state = {
-  cfg: { shop_name: 'Магазин', currency: '₽', is_admin: false, can_order: true },
+  cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true },
   products: [], adminProducts: [], cart: loadCart(),
   cat: '', q: '', comment: '', loaded: false, failed: false, sending: false, done: null,
 };
@@ -1277,15 +1272,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); 
 
 /* ───── запуск ───── */
 function applyNY() {
-  const enabled = !!state.cfg.new_year;
-  document.body.classList.toggle('ny', enabled);
-  let garland = document.getElementById('nyGarland');
-  if (enabled && !garland) {
-    garland = document.createElement('div');
-    garland.id = 'nyGarland'; garland.className = 'ny-garland'; garland.setAttribute('aria-hidden', 'true');
-    garland.innerHTML = '<svg viewBox="0 0 390 42" preserveAspectRatio="none"><path class="ny-wire" d="M-8 5 Q42 37 96 16 T198 16 T300 16 T398 5"/><g class="ny-lights"><circle cx="25" cy="20" r="3.1"/><circle cx="62" cy="27" r="2.7"/><circle cx="101" cy="18" r="3.2"/><circle cx="139" cy="13" r="2.6"/><circle cx="178" cy="16" r="3.1"/><circle cx="217" cy="16" r="2.7"/><circle cx="256" cy="17" r="3.2"/><circle cx="294" cy="19" r="2.7"/><circle cx="333" cy="14" r="3.1"/><circle cx="369" cy="10" r="2.8"/></g></svg>';
-    document.body.appendChild(garland);
-  } else if (!enabled && garland) garland.remove();
+  document.body.classList.toggle('ny', !!state.cfg.new_year);
+  const oldGarland = document.getElementById('nyGarland');
+  if (oldGarland) oldGarland.remove();
 }
 async function toggleNY() {
   const fd = new FormData(); fd.append('on', state.cfg.new_year ? 0 : 1);
@@ -1369,7 +1358,9 @@ async function init() {
   try {
     state.cfg = { ...state.cfg, ...(await api('/api/config')) };
   } catch (e) { if (e.status === 401) toast(e.message, 'error'); }
-  $('#shopName').textContent = state.cfg.shop_name; document.title = state.cfg.shop_name;
+  const configuredName = String(state.cfg.shop_name || '').trim();
+  const displayName = !configuredName || configuredName.toLowerCase() === 'магазин' ? 'NICEshp' : configuredName;
+  $('#shopName').textContent = displayName; document.title = displayName;
   $('#adminBtn').hidden = !state.cfg.is_admin;
   applyNY();
   await loadProducts();
