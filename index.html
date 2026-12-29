@@ -278,8 +278,49 @@ body.ny .price{color:#f3eefb}
 .chip[data-cat="Под заказ"]{color:#d8b4fe;border-color:rgba(192,132,252,.42);background:linear-gradient(120deg,rgba(124,58,237,.16),rgba(212,175,55,.08))}
 .chip[data-cat="Под заказ"].on{color:#fff;border-color:#c084fc;background:linear-gradient(115deg,#7c3aed,#b7791f);box-shadow:0 0 16px rgba(192,132,252,.36)}
 .preorder-subchips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}.preorder-subchips::-webkit-scrollbar{display:none}.subchip{flex:0 0 auto;border:1px solid rgba(192,132,252,.22);border-radius:999px;padding:7px 11px;background:rgba(124,58,237,.07);color:var(--muted);font:600 11px inherit;white-space:nowrap}.subchip.on{color:#fff;border-color:#c084fc;background:linear-gradient(110deg,#6d28d9,#a66a1a);box-shadow:0 0 12px rgba(168,85,247,.22)}.preorder-subcat{display:inline-flex;margin:5px 5px 0 0;padding:4px 8px;border-radius:8px;color:#d8b4fe;background:rgba(124,58,237,.12);border:1px solid rgba(192,132,252,.22);font-size:10px;font-weight:700}
-.preorder-card{position:relative;border-color:rgba(192,132,252,.58)!important;background:linear-gradient(155deg,rgba(124,58,237,.17),var(--surface) 44%,rgba(212,175,55,.07));box-shadow:0 0 18px rgba(168,85,247,.13)}
-.preorder-card .cat.preorder-cat,.preorder-cat{color:#d8b4fe;background:rgba(124,58,237,.13);border-color:rgba(192,132,252,.3)}
+.preorder-card{
+  position:relative;
+  border:1px solid rgba(192,132,252,.38);
+  background:linear-gradient(155deg,rgba(124,58,237,.15),var(--surface) 48%,rgba(212,175,55,.06));
+  box-shadow:0 0 12px rgba(168,85,247,.12)
+}
+.preorder-card .cat.preorder-cat,.preorder-cat{
+  color:#d8b4fe;
+  background:rgba(124,58,237,.13);
+  border-color:rgba(192,132,252,.3)
+}
+.preorder-card .info .cat.preorder-cat{
+  display:inline-flex;
+  width:fit-content;
+  max-width:100%;
+  align-self:flex-start;
+  box-sizing:border-box;
+  margin:0;
+  padding:5px 9px;
+  border:1px solid rgba(192,132,252,.28);
+  border-radius:8px;
+  color:#e2c5ff;
+  background:rgba(124,58,237,.15);
+  font-size:11px;
+  font-weight:750;
+  line-height:1.2
+}
+.preorder-card .info .preorder-subcat{
+  display:inline-flex;
+  width:fit-content;
+  max-width:100%;
+  align-self:flex-start;
+  box-sizing:border-box;
+  margin:0;
+  padding:4px 8px;
+  border:1px solid rgba(192,132,252,.2);
+  border-radius:7px;
+  color:#d8b4fe;
+  background:rgba(124,58,237,.1);
+  font-size:10px;
+  font-weight:700;
+  line-height:1.2
+}
 .preorder-ribbon{position:absolute;top:10px;left:10px;z-index:2;padding:6px 10px;border-radius:9px;background:linear-gradient(110deg,#6d28d9,#b7791f);color:#fff;font-size:10px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 14px rgba(0,0,0,.24)}
 .preorder-card .buy{background:linear-gradient(110deg,#7c3aed,#b7791f)!important;color:#fff!important;box-shadow:0 0 15px rgba(168,85,247,.28)!important}
 .preorder-cart-bar{bottom:calc(84px + env(safe-area-inset-bottom,0px));background:linear-gradient(110deg,#6d28d9,#a66a1a);color:#fff;box-shadow:0 10px 28px rgba(168,85,247,.32)}
