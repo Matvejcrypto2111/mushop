@@ -1214,7 +1214,7 @@ function sendToSeller(o) {
   const url = `${base}?text=${encodeURIComponent(text)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
-const unpack = p => { const paths = p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); const photos = paths.map(x => x.startsWith('http') ? x : API_URL + x); return { ...p, photos, photo: photos[0] || null, variants: p.variants || [] }; };
+const unpack = p => { const paths = p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); const photos = paths.map(x => x.startsWith('http') ? x : API_URL + x); return { ...p, photos, photo: photos[0] || null, variants: p.variants || [], searchText: (String(p.name || '') + ' ' + String(p.description || '')).toLowerCase() }; };
 const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Сопротивление, Ω', 'Снюс/луп': 'Вкус', 'POD-системы': 'Цвет', 'Одноразки': 'Вкус', 'Никобустеры': 'Крепость, мг/%', 'Баки': 'Объём', 'АКБ': 'Цвет', 'Электронные одноразовые сигареты': 'Вкус', 'Снюс': 'Вкус', 'Ватки': 'Тип / количество', 'Жевательный табак': 'Вкус', 'Табак для кальяна': 'Вкус', 'Угли для кальяна': 'Вес / количество', 'PODсистемы': 'Цвет' };
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
 function maxQty(key) {
@@ -1369,7 +1369,7 @@ const ctlHTML = id => {
 };
 function visible() {
   const q = state.q.trim().toLowerCase();
-  return state.products.filter(p => (!state.cat || p.category === state.cat) && (!q || (p.name + ' ' + p.description).toLowerCase().includes(q)));
+  return state.products.filter(p => (!state.cat || p.category === state.cat) && (!q || p.searchText.includes(q)));
 }
 let chipLensTimer = 0;
 function renderChips() {
