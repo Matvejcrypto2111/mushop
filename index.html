@@ -707,6 +707,16 @@ body.ny .welcome-row>.channel{
 }
 
 
+
+/* Separate snow decoration control */
+#admin .snow-decor-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 11px;border:1px solid rgba(192,132,252,.16);border-radius:12px;background:rgba(255,255,255,.025);color:var(--text);text-align:left}
+#admin .snow-decor-toggle span{font-size:13px;font-weight:650}
+#admin .snow-decor-toggle small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:400}
+#admin .snow-decor-switch{flex:none;width:38px;height:22px;border-radius:20px;padding:3px;background:rgba(148,130,170,.28);transition:background .2s}
+#admin .snow-decor-switch::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#eee;transition:transform .2s}
+#admin .snow-decor-toggle[aria-pressed="true"] .snow-decor-switch{background:#a855f7}
+#admin .snow-decor-toggle[aria-pressed="true"] .snow-decor-switch::after{transform:translateX(16px)}
+
 /* Snow intensity control in admin */
 #admin .snow-settings{margin:0 0 14px;padding:13px 14px;border:1px solid rgba(192,132,252,.2);border-radius:16px;background:linear-gradient(120deg,rgba(139,92,246,.11),rgba(19,11,32,.28))}
 #admin .snow-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700}
@@ -714,14 +724,14 @@ body.ny .welcome-row>.channel{
 #admin .snow-range{display:block;width:100%;height:28px;margin:9px 0 2px;accent-color:#c23bff;cursor:pointer}
 #admin .snow-settings-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
 /* A light dusting on selected controls — decorative and never blocks taps */
-body.ny .btn.primary,body.ny .chip.on,body.ny .icon-btn,body.ny .cart-bar{position:relative}
-body.ny .btn.primary::after,body.ny .chip.on::after,body.ny .icon-btn::after,body.ny .cart-bar::after{
+body.ny.snow-decorations .btn.primary,body.ny.snow-decorations .chip.on,body.ny.snow-decorations .icon-btn,body.ny.snow-decorations .cart-bar{position:relative}
+body.ny.snow-decorations .btn.primary::after,body.ny.snow-decorations .chip.on::after,body.ny.snow-decorations .icon-btn::after,body.ny.snow-decorations .cart-bar::after{
   content:"";position:absolute;left:9px;right:9px;top:-2px;height:5px;border-radius:50%;
   background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(232,222,255,.68) 65%,transparent);
   filter:blur(.35px);opacity:.78;pointer-events:none;
 }
-body.ny .icon-btn::after{left:7px;right:7px;top:0;height:4px}
-body.ny .cart-bar::after{left:18px;right:18px;top:0;height:6px;opacity:.72}
+body.ny.snow-decorations .icon-btn::after{left:7px;right:7px;top:0;height:4px}
+body.ny.snow-decorations .cart-bar::after{left:18px;right:18px;top:0;height:6px;opacity:.72}
 
 
 /* NICEshp — compact neon-violet holiday wordmark */
@@ -779,10 +789,10 @@ body.ny .cart-bar{
   body.ny .cart-bar{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
 }
 /* Softer, irregular snow dusting — no thick white strips */
-body.ny .btn.primary::after,
-body.ny .chip.on::after,
-body.ny .icon-btn::after,
-body.ny .cart-bar::after{
+body.ny.snow-decorations .btn.primary::after,
+body.ny.snow-decorations .chip.on::after,
+body.ny.snow-decorations .icon-btn::after,
+body.ny.snow-decorations .cart-bar::after{
   content:"";
   position:absolute;left:12px;right:12px;top:-2px;height:4px;
   border-radius:55% 45% 65% 35%;
@@ -794,15 +804,15 @@ body.ny .cart-bar::after{
   filter:drop-shadow(0 1px 2px rgba(255,255,255,.25));
   opacity:.72;pointer-events:none;
 }
-body.ny .cart-bar::after{left:16px;right:16px;top:-1px;height:5px}
-body.ny .icon-btn::after{left:6px;right:6px;top:0;height:4px}
+body.ny.snow-decorations .cart-bar::after{left:16px;right:16px;top:-1px;height:5px}
+body.ny.snow-decorations .icon-btn::after{left:6px;right:6px;top:0;height:4px}
 /* Random snow gathered along selected product-card edges */
-body.ny .card.snow-dusted::after{
+body.ny.snow-decorations .card.snow-dusted::after{
   content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:.82;
   background:radial-gradient(ellipse 17px 5px at 8% 0%,rgba(255,255,255,.92) 0 42%,transparent 100%),radial-gradient(ellipse 23px 4px at 52% 0%,rgba(244,237,255,.78) 0 38%,transparent 100%),radial-gradient(ellipse 13px 6px at 96% 4%,rgba(255,255,255,.88) 0 42%,transparent 100%),radial-gradient(ellipse 5px 15px at 100% 35%,rgba(244,237,255,.7) 0 38%,transparent 100%),radial-gradient(ellipse 6px 18px at 0% 82%,rgba(255,255,255,.68) 0 36%,transparent 100%),radial-gradient(ellipse 18px 5px at 78% 100%,rgba(244,237,255,.72) 0 38%,transparent 100%);
   filter:drop-shadow(0 1px 2px rgba(255,255,255,.28));
 }
-body.ny .card.snow-heavy::after{
+body.ny.snow-decorations .card.snow-heavy::after{
   opacity:.98;
   background:radial-gradient(ellipse 25px 7px at 7% 0%,rgba(255,255,255,.98) 0 42%,transparent 100%),radial-gradient(ellipse 30px 6px at 38% 0%,rgba(244,237,255,.88) 0 40%,transparent 100%),radial-gradient(ellipse 23px 7px at 77% 0%,rgba(255,255,255,.94) 0 42%,transparent 100%),radial-gradient(ellipse 16px 7px at 98% 8%,rgba(255,255,255,.9) 0 42%,transparent 100%),radial-gradient(ellipse 7px 25px at 100% 38%,rgba(244,237,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 7px 28px at 0% 76%,rgba(255,255,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 27px 7px at 20% 100%,rgba(244,237,255,.82) 0 40%,transparent 100%),radial-gradient(ellipse 24px 6px at 82% 100%,rgba(255,255,255,.88) 0 40%,transparent 100%);
   filter:drop-shadow(0 1px 3px rgba(255,255,255,.38));
@@ -1520,6 +1530,7 @@ document.addEventListener('click', e => {
   else if (act === 'addvar') $('#vars').insertAdjacentHTML('beforeend', varRow());
   else if (act === 'delvar') b.parentElement.remove();
   else if (act === 'ny') toggleNY();
+  else if (act === 'snow-decor-toggle') setSnowDecorationsEnabled(!snowDecorationsEnabled);
   else if (act === 'tocart') { closeSheet('detail'); openCart(); }
   else if (act === 'clear') { state.cart = {}; saveCart(); document.querySelectorAll('.card .ctl').forEach(el => { el.innerHTML = ctlHTML(+el.closest('.card').dataset.id); }); renderBar(); renderCart(); }
   else if (act === 'order') submitOrder();
@@ -1568,6 +1579,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); 
 /* ───── запуск ───── */
 function applyNY() {
   document.body.classList.toggle('ny', !!state.cfg.new_year);
+  document.body.classList.toggle('snow-decorations', snowDecorationsEnabled);
   const oldGarland = document.getElementById('nyGarland');
   if (oldGarland) oldGarland.remove();
 }
@@ -1584,10 +1596,19 @@ function setSnowIntensity(value) {
   if (out) out.textContent = snowIntensity + '%';
   updateSnowOnCards();
 }
+let snowDecorationsEnabled = (() => { try { return localStorage.getItem('niceshp_snow_decorations') !== '0'; } catch { return true; } })();
+function setSnowDecorationsEnabled(value) {
+  snowDecorationsEnabled = !!value;
+  try { localStorage.setItem('niceshp_snow_decorations', snowDecorationsEnabled ? '1' : '0'); } catch {}
+  document.body.classList.toggle('snow-decorations', snowDecorationsEnabled);
+  const control = document.getElementById('snowDecorToggle');
+  if (control) control.setAttribute('aria-pressed', String(snowDecorationsEnabled));
+  updateSnowOnCards();
+}
 function updateSnowOnCards() {
   const cards = [...document.querySelectorAll('#grid .card:not(.custom):not(.sk)')];
   cards.forEach(card => card.classList.remove('snow-dusted', 'snow-heavy'));
-  if (!document.body.classList.contains('ny') || snowIntensity <= 0 || !cards.length) return;
+  if (!snowDecorationsEnabled || !document.body.classList.contains('ny') || snowIntensity <= 0 || !cards.length) return;
   const coverage = 0.12 + 0.58 * (snowIntensity / 100);
   const chosen = cards.filter(() => Math.random() < coverage);
   if (!chosen.length && snowIntensity >= 20) chosen.push(cards[Math.floor(Math.random() * cards.length)]);
@@ -1595,9 +1616,12 @@ function updateSnowOnCards() {
 }
 function snowSettingsHTML() {
   return `<section class="snow-settings">
-    <div class="snow-settings-head"><span>❄️ Интенсивность снега</span><strong id="snowIntensityValue">${snowIntensity}%</strong></div>
-    <input id="snowIntensity" class="snow-range" type="range" min="0" max="100" step="5" value="${snowIntensity}" aria-label="Интенсивность снега">
+    <div class="snow-settings-head"><span>❄️ Интенсивность снегопада</span><strong id="snowIntensityValue">${snowIntensity}%</strong></div>
+    <input id="snowIntensity" class="snow-range" type="range" min="0" max="100" step="5" value="${snowIntensity}" aria-label="Интенсивность снегопада">
     <div class="snow-settings-scale"><span>Тихий снег</span><span>Сильный снег</span></div>
+    <button type="button" class="snow-decor-toggle" id="snowDecorToggle" data-act="snow-decor-toggle" aria-pressed="${snowDecorationsEnabled}">
+      <span>Снег на кнопках и объявлениях<small>Отдельно от основного снегопада</small></span><i class="snow-decor-switch" aria-hidden="true"></i>
+    </button>
   </section>`;
 }
 function snow() {
