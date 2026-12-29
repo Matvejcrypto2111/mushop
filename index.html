@@ -1271,6 +1271,41 @@ body:not(.ny) #chips .chip-lens{
   box-shadow:none!important;
 }
 body:not(.ny) #chips .chip-lens::after{opacity:0!important}
+
+/* Regular theme: brighter diffuse category glow without visible rectangular edges */
+body:not(.ny) #chips .chip-lens{
+  border:1px solid transparent!important;
+  outline:0!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 0 12px rgba(190,125,255,.12)!important;
+}
+body:not(.ny) #chips .chip-lens::before{
+  opacity:.95!important;
+  background:radial-gradient(ellipse at 32% 0%,rgba(255,255,255,.30),transparent 62%)!important;
+}
+body:not(.ny) #chips .chip-lens::after{
+  inset:-22px -32px!important;
+  border-radius:999px!important;
+  background:radial-gradient(ellipse at center,
+    rgba(198,112,255,.62) 0%,
+    rgba(170,82,255,.42) 38%,
+    rgba(139,65,255,.20) 58%,
+    transparent 78%)!important;
+  filter:blur(16px)!important;
+  opacity:1!important;
+  transform:scale(1.08,1.18)!important;
+}
+body:not(.ny) #chips .chip-lens.is-flowing{
+  border-color:transparent!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 0 15px rgba(205,145,255,.18)!important;
+}
+body:not(.ny) .chip:not(.on){
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
 </style>
 </head>
 <body>
