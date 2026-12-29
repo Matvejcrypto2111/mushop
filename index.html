@@ -1940,7 +1940,7 @@ function closeSheet(id) {
   el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
   if (!stack.length) document.body.classList.remove('lock');
   if (id === 'detail') detailId = null;
-  if (id === 'cart') state.done = null;
+  if (id === 'cart') { state.done = null; renderBar(); }
   if (id === 'form') formState = null;
   syncBack();
 }
