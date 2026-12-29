@@ -1230,7 +1230,7 @@ function sendToSeller(o) {
   if (body.length > 1500) body = body.slice(0, 1500) + '\n…';
   const receive = o.is_preorder ? 'Под заказ · без выбора доставки' : o.delivery_method === 'delivery' ? `Доставка\nАдрес: ${o.address || 'не указан'}` : 'Самовывоз';
   const feeLine = o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `\nДоставка: ${money(o.delivery_fee)}` : '';
-  const text = `Здравствуйте! ${o.is_preorder ? 'Мой заказ под заказ' : 'Мой заказ'} #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}${feeLine}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
+  const text = o.is_preorder\n    ? `Здравствуйте, у меня под заказ.\n\n${body}\n\nИтого: ${money(o.total)}`\n    : `Здравствуйте! Мой заказ #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}${feeLine}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
   const url = `${base}?text=${encodeURIComponent(text)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
