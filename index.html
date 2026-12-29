@@ -275,6 +275,16 @@ body.ny .channel{border-color:rgba(192,132,252,.52);box-shadow:0 0 14px rgba(194
 body.ny .card{border:1px solid rgba(192,132,252,.28)}
 body.ny .buy,body.ny .btn.primary{background:linear-gradient(120deg,#7b1fe0,#d63cff);color:#fff;box-shadow:0 0 16px rgba(194,59,255,.32)}
 body.ny .price{color:#f3eefb}
+.chip[data-cat="Под заказ"]{color:#d8b4fe;border-color:rgba(192,132,252,.42);background:linear-gradient(120deg,rgba(124,58,237,.16),rgba(212,175,55,.08))}
+.chip[data-cat="Под заказ"].on{color:#fff;border-color:#c084fc;background:linear-gradient(115deg,#7c3aed,#b7791f);box-shadow:0 0 16px rgba(192,132,252,.36)}
+.preorder-card{position:relative;border-color:rgba(192,132,252,.58)!important;background:linear-gradient(155deg,rgba(124,58,237,.17),var(--surface) 44%,rgba(212,175,55,.07));box-shadow:0 0 18px rgba(168,85,247,.13)}
+.preorder-card .cat.preorder-cat,.preorder-cat{color:#d8b4fe;background:rgba(124,58,237,.13);border-color:rgba(192,132,252,.3)}
+.preorder-ribbon{position:absolute;top:10px;left:10px;z-index:2;padding:6px 10px;border-radius:9px;background:linear-gradient(110deg,#6d28d9,#b7791f);color:#fff;font-size:10px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 14px rgba(0,0,0,.24)}
+.preorder-card .buy{background:linear-gradient(110deg,#7c3aed,#b7791f)!important;color:#fff!important;box-shadow:0 0 15px rgba(168,85,247,.28)!important}
+.preorder-cart-bar{bottom:calc(84px + env(safe-area-inset-bottom,0px));background:linear-gradient(110deg,#6d28d9,#a66a1a);color:#fff;box-shadow:0 10px 28px rgba(168,85,247,.32)}
+.preorder-cart-bar .cb-icon{background:rgba(255,255,255,.17)}
+.preorder-info{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px;border:1px solid rgba(192,132,252,.35);border-radius:16px;background:linear-gradient(120deg,rgba(124,58,237,.14),rgba(212,175,55,.07))}
+.preorder-info>span{font-size:25px;color:#d8b4fe}.preorder-info b{display:block;font-size:14px}.preorder-info small{display:block;margin-top:4px;color:var(--muted);line-height:1.45}
 #closed{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center;background:var(--bg)}
 #closed i{font-size:64px;font-style:normal}
 /* свечение фильтра: отступы, чтобы тень не обрезалась */
@@ -1090,6 +1100,9 @@ html.low-power-device .welcome-row>.channel{
     <span class="cb-meta"><strong id="cbText">Корзина</strong><small id="cbTotal">0 ₽</small></span>
   </span>
 </button>
+<button class="cart-bar preorder-cart-bar" id="preCartBar" aria-label="Открыть корзину под заказ">
+  <span class="cb-left"><span class="cb-icon">✦<b id="preCartCount">0</b></span><span class="cb-meta"><strong>Под заказ</strong><small id="preCartTotal">0 ₽</small></span></span>
+</button>
 
 <div id="sheets"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1167,7 +1180,7 @@ const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packi
 const orderHTML = (o, admin) => `<div class="order"><b>#${o.id} · ${money(o.total)}</b><small>${new Date(o.created_at * 1000).toLocaleString('ru-RU')}${admin ? ` · ${esc(o.buyer)}${o.username ? ' @' + esc(o.username) : ''}` : ''}</small>
   <small>Получение: ${o.delivery_method === 'delivery' ? '🚚 Доставка' : '🏃 Самовывоз'}${o.delivery_method === 'delivery' && o.address ? ' · ' + esc(o.address) : ''}</small>
   ${o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `<small>Доставка: ${money(o.delivery_fee)}</small>` : ''}
-  ${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
+  ${o.is_preorder ? '<small>✦ Отдельный заказ под заказ</small>' : ''}${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
   ${admin ? `<select data-order="${o.id}" ${o.status === 'cancelled' ? 'disabled' : ''}>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select><label><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''}> Оплачен</label>`
     : `<em>${STATUSES[o.status]}${o.paid ? ' · оплачен' : ''}</em><button class="link" data-act="repeat" data-oid="${o.id}">Повторить заказ</button>${o.status === 'new' ? `<button class="link" data-act="send" data-oid="${o.id}">✉️ Отправить продавцу</button>` : ''}`}</div>`;
 let mine = [];
@@ -1213,9 +1226,9 @@ function sendToSeller(o) {
   if (!base || base.includes('your_username')) return toast('Продавец ещё не указал свой Telegram', 'error');
   let body = o.items.map((i, n) => `${n + 1}. ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`).join('\n');
   if (body.length > 1500) body = body.slice(0, 1500) + '\n…';
-  const receive = o.delivery_method === 'delivery' ? `Доставка\nАдрес: ${o.address || 'не указан'}` : 'Самовывоз';
+  const receive = o.is_preorder ? 'Под заказ · без выбора доставки' : o.delivery_method === 'delivery' ? `Доставка\nАдрес: ${o.address || 'не указан'}` : 'Самовывоз';
   const feeLine = o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `\nДоставка: ${money(o.delivery_fee)}` : '';
-  const text = `Здравствуйте! Мой заказ #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}${feeLine}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
+  const text = `Здравствуйте! ${o.is_preorder ? 'Мой заказ под заказ' : 'Мой заказ'} #${o.id}:\n\n${body}\n\nСпособ получения: ${receive}${feeLine}\nИтого: ${money(o.total)}${o.comment ? '\nКомментарий: ' + o.comment : ''}`;
   const url = `${base}?text=${encodeURIComponent(text)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
@@ -1224,30 +1237,34 @@ const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Соп
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
 function maxQty(key, p = state.products.find(x => x.id === keyId(key))) {
   if (!p) return 0;
+  if (isPreorderProduct(p)) return 99;
   const left = p.variants.length ? p.variants.find(v => v.n === keyVar(key))?.q ?? 0 : p.stock ?? 99;
   return Math.min(99, left);
 }
 const flvHTML = p => p.variants.some(v => v.q) ? `<div class="flv">${p.variants.filter(v => v.q).map(v => `<span>${esc(v.n)}</span>`).join('')}</div>` : '';
 const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В наличии: ${p.stock}`;
 
-const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ', 'Электронные одноразовые сигареты', 'Снюс', 'Ватки', 'Жевательный табак', 'Табак для кальяна', 'Угли для кальяна', 'PODсистемы'];
+const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ', 'Электронные одноразовые сигареты', 'Снюс', 'Ватки', 'Жевательный табак', 'Табак для кальяна', 'Угли для кальяна', 'PODсистемы', 'Под заказ'];
 
 const state = {
   cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true, delivery_enabled: true, delivery_fee: 150 },
-  products: [], adminProducts: [], cart: loadCart(),
+  products: [], adminProducts: [], cart: loadCart(), preorderCart: loadPreorderCart(), activeCartMode: 'normal',
   cat: '', q: '', comment: '', deliveryMethod: 'pickup', deliveryAddress: '', loaded: false, failed: false, sending: false, done: null,
 };
 function loadCart() { try { return JSON.parse(localStorage.getItem('cart_v2')) || {}; } catch { return {}; } }
-function saveCart() { try { localStorage.setItem('cart_v2', JSON.stringify(state.cart)); } catch {} }
+function loadPreorderCart() { try { return JSON.parse(localStorage.getItem('cart_preorder_v1')) || {}; } catch { return {}; } }
+function saveCart() { try { localStorage.setItem('cart_v2', JSON.stringify(state.cart)); localStorage.setItem('cart_preorder_v1', JSON.stringify(state.preorderCart)); } catch {} }
+const isPreorderProduct = p => p?.category === 'Под заказ';
+const cartFor = mode => mode === 'preorder' ? state.preorderCart : state.cart;
 
 const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const money = v => nf.format(v).replace(/\s/g, '\u00a0') + '\u00a0' + state.cfg.currency;
-const qty = id => Object.entries(state.cart).reduce((s, [k, n]) => s + (keyId(k) === id ? n : 0), 0);
-const cartItems = () => Object.entries(state.cart).flatMap(([key, n]) => { const p = state.products.find(x => x.id === keyId(key)); return p ? [{ ...p, key, variant: keyVar(key), qty: n }] : []; });
-const cartCount = () => cartItems().reduce((s, i) => s + i.qty, 0);
-const cartTotal = () => cartItems().reduce((s, i) => s + i.qty * i.price, 0);
-const cartDeliveryFee = () => state.deliveryMethod === 'delivery' ? Math.max(0, Number(state.cfg.delivery_fee) || 0) : 0;
-const checkoutTotal = () => cartTotal() + cartDeliveryFee();
+const qty = id => { const p = state.products.find(x => x.id === id), bag = cartFor(isPreorderProduct(p) ? 'preorder' : 'normal'); return Object.entries(bag).reduce((s, [k, n]) => s + (keyId(k) === id ? n : 0), 0); };
+const cartItems = (mode = state.activeCartMode) => Object.entries(cartFor(mode)).flatMap(([key, n]) => { const p = state.products.find(x => x.id === keyId(key)); return p ? [{ ...p, key, variant: keyVar(key), qty: n }] : []; });
+const cartCount = (mode = state.activeCartMode) => cartItems(mode).reduce((s, i) => s + i.qty, 0);
+const cartTotal = (mode = state.activeCartMode) => cartItems(mode).reduce((s, i) => s + i.qty * i.price, 0);
+const cartDeliveryFee = () => state.activeCartMode === 'normal' && state.deliveryMethod === 'delivery' ? Math.max(0, Number(state.cfg.delivery_fee) || 0) : 0;
+const checkoutTotal = (mode = state.activeCartMode) => cartTotal(mode) + (mode === 'normal' ? cartDeliveryFee() : 0);
 
 function hap(kind = 'light') {
   try {
@@ -1370,7 +1387,8 @@ const sheet = id => ({ title: $(`#${id} .p-title`), actions: $(`#${id} .p-action
 const phHTML = (p, extra = '') => `<div class="ph">${I.bag}${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('in')" onerror="this.remove()">` : ''}${extra}</div>`;
 const ctlHTML = id => {
   const p = state.products.find(x => x.id === id), n = qty(id);
-  return `<button class="buy" data-act="open" ${p && p.stock === 0 ? 'disabled' : ''}>${p && p.stock === 0 ? 'Нет в наличии' : n ? `В корзине: ${n} · ещё` : '🛒 В корзину'}</button>`;
+  const preorder = isPreorderProduct(p);
+  return `<button class="buy" data-act="open" ${!preorder && p && p.stock === 0 ? 'disabled' : ''}>${!preorder && p && p.stock === 0 ? 'Нет в наличии' : n ? `В корзине: ${n} · ещё` : preorder ? '✦ Заказать' : '🛒 В корзину'}</button>`;
 };
 function visible() {
   const q = state.q.trim().toLowerCase();
@@ -1380,7 +1398,7 @@ let chipLensTimer = 0, gridSearchTimer = 0;
 function renderChips() {
   const availableCategories = new Set();
   for (const p of state.products) {
-    if (p.stock !== 0 && p.category) availableCategories.add(p.category);
+    if ((p.stock !== 0 || p.category === 'Под заказ') && p.category) availableCategories.add(p.category);
   }
   const cats = CATEGORIES.filter(c => availableCategories.has(c));
   const box = $('#chips');
@@ -1444,11 +1462,12 @@ function renderGrid() {
     g.innerHTML = `<div class="state">${I.big('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<b>Ничего не нашлось</b>Попробуйте изменить запрос или категорию.</div>`;
     return;
   }
-  g.innerHTML = `<button class="card custom" data-act="seller"><i>🎁</i><h3>Индивидуальный заказ</h3><p>Не нашли нужное? Напишите продавцу</p><span class="buy">✉️ Написать</span></button>` + list.map(p => `
-    <article class="card" data-id="${p.id}" tabindex="0">
-      ${phHTML(p, p.stock === null ? '' : `<span class="badge ${p.stock < 3 ? 'low' : ''}">${stockText(p)}</span>`)}
+  g.innerHTML = (state.cat === 'Под заказ' ? '' : `<button class="card custom" data-act="seller"><i>🎁</i><h3>Индивидуальный заказ</h3><p>Не нашли нужное? Напишите продавцу</p><span class="buy">✉️ Написать</span></button>`) + list.map(p => `
+    <article class="card ${p.category === 'Под заказ' ? 'preorder-card' : ''}" data-id="${p.id}" tabindex="0">
+      ${phHTML(p, p.category === 'Под заказ' || p.stock === null ? '' : `<span class="badge ${p.stock < 3 ? 'low' : ''}">${stockText(p)}</span>`)}
+      ${p.category === 'Под заказ' ? '<span class="preorder-ribbon">✦ ПОД ЗАКАЗ</span>' : ''}
       ${sale(p) ? `<span class="sale">−${sale(p)}%</span>` : ''}
-      <div class="info">${p.category ? `<span class="cat">${esc(p.category)}</span>` : ''}<h3>${esc(p.name)}</h3>${flvHTML(p)}
+      <div class="info">${p.category ? `<span class="cat ${p.category === 'Под заказ' ? 'preorder-cat' : ''}">${esc(p.category)}</span>` : ''}<h3>${esc(p.name)}</h3>${flvHTML(p)}
       ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ''}
       <div class="row"><span class="price">${priceHTML(p)}</span>${p.stock === null ? '' : `<small>${p.stock} шт.</small>`}</div>
       <div class="ctl">${ctlHTML(p.id)}</div></div>
@@ -1458,7 +1477,7 @@ function renderGrid() {
 async function loadProducts() {
   try {
     state.products = (await api('/api/products')).map(unpack);
-    for (const k of Object.keys(state.cart)) { const n = Math.min(state.cart[k], maxQty(k)); if (n) state.cart[k] = n; else delete state.cart[k]; }
+    for (const bag of [state.cart, state.preorderCart]) for (const k of Object.keys(bag)) { const n = Math.min(bag[k], maxQty(k)); if (n) bag[k] = n; else delete bag[k]; }
     state.failed = false;
     const ids = new Set(state.products.map(p => p.id));
     saveCart();
@@ -1470,11 +1489,11 @@ async function loadProducts() {
 /* ───── корзина ───── */
 function setQty(key, n) {
   state.reqId = null;
-  const id = keyId(key), product = state.products.find(x => x.id === id);
+  const id = keyId(key), product = state.products.find(x => x.id === id), bag = cartFor(isPreorderProduct(product) ? 'preorder' : 'normal');
   const max = maxQty(key, product);
   if (n > max) toast(`В наличии только ${max} шт.`, 'error');
   n = Math.max(0, Math.min(max, n));
-  if (n) state.cart[key] = n; else delete state.cart[key];
+  if (n) bag[key] = n; else delete bag[key];
   saveCart();
   document.querySelectorAll(`.card[data-id="${id}"] .ctl`).forEach(el => { el.innerHTML = ctlHTML(id); });
   if (detailId === id) { const y = sheet('detail').body.scrollTop; renderOptions(product); sheet('detail').body.scrollTop = y; }
@@ -1482,15 +1501,17 @@ function setQty(key, n) {
   if (isOpen('cart')) renderCart();
 }
 function renderBar(bump) {
-  const n = cartCount(), total = money(checkoutTotal()), bar = $('#cartBar');
+  const n = cartCount('normal'), total = money(checkoutTotal('normal')), bar = $('#cartBar');
   bar.classList.toggle('show', !isOpen('cart'));
-  $('#cbCount').textContent = n;
-  $('#cbText').textContent = 'Корзина';
-  $('#cbTotal').textContent = total;
-  bar.setAttribute('aria-label', `Открыть корзину. Товаров: ${n}. Сумма: ${total}`);
+  $('#cbCount').textContent = n; $('#cbText').textContent = 'Корзина'; $('#cbTotal').textContent = total;
+  bar.setAttribute('aria-label', `Открыть обычную корзину. Товаров: ${n}. Сумма: ${total}`);
+  const pn = cartCount('preorder'), pbar = $('#preCartBar');
+  pbar.classList.toggle('show', !isOpen('cart') && pn > 0);
+  $('#preCartCount').textContent = pn; $('#preCartTotal').textContent = money(cartTotal('preorder'));
   if (bump) { const b = $('#cbCount'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
-function openCart() {
+function openCart(mode = 'normal') {
+  state.activeCartMode = mode;
   renderCart(); openSheet('cart'); renderBar();
   api('/api/config').then(cfg => {
     const wasEnabled = state.cfg.delivery_enabled, wasMethod = state.deliveryMethod;
@@ -1500,13 +1521,14 @@ function openCart() {
   }).catch(() => {});
 }
 function renderCart() {
-  const s = sheet('cart'), items = cartItems();
-  s.title.textContent = 'Корзина';
+  const mode = state.activeCartMode, preorder = mode === 'preorder';
+  const s = sheet('cart'), items = cartItems(mode);
+  s.title.textContent = preorder ? '✦ Корзина под заказ' : 'Корзина';
   s.actions.innerHTML = items.length && !state.done ? `<button class="link" data-act="clear">Очистить</button>` : '';
   if (state.done) {
     s.actions.innerHTML = '';
     s.body.innerHTML = `<div class="done"><svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg>
-      <h2>Заказ #${state.done.id} оформлен</h2><p>Остался один шаг: в чате с продавцом нажмите «Отправить». Без этого продавец не узнает о заказе.</p></div>`;
+      <h2>Заказ #${state.done.id} оформлен</h2><p>${preorder ? 'Заявка на товары под заказ оформлена. Отправьте сообщение продавцу в Telegram, чтобы он получил заказ.' : 'Остался один шаг: в чате с продавцом нажмите «Отправить». Без этого продавец не узнает о заказе.'}</p></div>`;
     s.foot.innerHTML = `<button class="btn primary" data-act="send" data-oid="${state.done.id}">✉️ Отправить продавцу</button><button class="btn" data-act="finish">Готово</button>`;
     return;
   }
@@ -1521,7 +1543,7 @@ function renderCart() {
       <div class="cinfo"><div class="cname">${esc(p.name)}${p.variant ? ` · ${esc(p.variant)}` : ''}</div><div class="cunit">${money(p.price)}</div>
         <div class="cbot"><div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${p.qty}</span><button data-act="inc" aria-label="Добавить ещё">${I.plus}</button></div>
         <b>${money(p.price * p.qty)}</b></div></div></div>`).join('')
-    + `<section class="delivery-box">
+    + (preorder ? `<div class="preorder-info"><span>✦</span><div><b>Особый заказ</b><small>Эти товары привозятся специально для вас. Продавец свяжется с вами и уточнит детали.</small></div></div>` : `<section class="delivery-box">
       <div class="delivery-title">Способ получения</div>
       <div class="delivery-options">
         <button type="button" class="delivery-option ${state.deliveryMethod === 'pickup' ? 'on' : ''}" data-act="delivery-method" data-method="pickup">Самовывоз</button>
@@ -1529,24 +1551,25 @@ function renderCart() {
       </div>
       ${state.cfg.delivery_enabled ? '' : '<div class="delivery-unavailable">Временно недоступна</div>'}
       ${state.deliveryMethod === 'delivery' && state.cfg.delivery_enabled ? `<div class="field delivery-address"><label for="deliveryAddress">Адрес доставки</label><textarea id="deliveryAddress" maxlength="500" placeholder="Адрес">${esc(state.deliveryAddress)}</textarea></div>` : ''}
-    </section>`;
+    </section>`);
 
-  const n = cartCount();
-  s.foot.innerHTML = `<div class="sum"><span>${n} ${plural(n, ['товар', 'товара', 'товаров'])}</span><b>${money(cartTotal())}</b></div>
-    ${state.deliveryMethod === 'delivery' ? `<div class="sum"><span>Доставка</span><b>${money(cartDeliveryFee())}</b></div>` : ''}
-    <div class="sum"><strong>Итого</strong><b>${money(checkoutTotal())}</b></div>
+  const n = cartCount(mode);
+  s.foot.innerHTML = `<div class="sum"><span>${n} ${plural(n, ['товар', 'товара', 'товаров'])}</span><b>${money(cartTotal(mode))}</b></div>
+    ${!preorder && state.deliveryMethod === 'delivery' ? `<div class="sum"><span>Доставка</span><b>${money(cartDeliveryFee())}</b></div>` : ''}
+    <div class="sum"><strong>Итого</strong><b>${money(checkoutTotal(mode))}</b></div>
     <button class="btn primary" data-act="order" ${state.sending ? 'disabled' : ''}>${state.sending ? '<span class="spin"></span>Отправляем' : 'Отправить заказ'}</button>`;
 }
 async function submitOrder() {
   if (state.sending) return;
   if (!state.cfg.can_order) return toast('Откройте магазин через Telegram-бота, чтобы оформить заказ', 'error');
+  const mode = state.activeCartMode, preorder = mode === 'preorder';
   state.sending = true; renderCart();
   try {
-    if (state.deliveryMethod === 'delivery' && !state.cfg.delivery_enabled) { state.deliveryMethod = 'pickup'; throw new Error('Доставка временно недоступна. Выберите самовывоз.'); }
-    if (state.deliveryMethod === 'delivery' && !state.deliveryAddress.trim()) { state.sending = false; renderCart(); return toast('Укажите адрес доставки', 'error'); }
-    const items = cartItems().map(i => ({ id: i.id, variant: i.variant, qty: i.qty }));
-    const res = await api('/api/order', { method: 'POST', body: { items, delivery_method: state.deliveryMethod, address: state.deliveryMethod === 'delivery' ? state.deliveryAddress.trim() : '', req_id: (state.reqId ||= Date.now().toString(36) + Math.random().toString(36).slice(2)) } });
-    state.reqId = null; state.cart = {}; saveCart(); loadProducts(); state.comment = ''; state.deliveryMethod = 'pickup'; state.deliveryAddress = ''; state.done = { id: res.order_id, order: res.order };
+    if (!preorder && state.deliveryMethod === 'delivery' && !state.cfg.delivery_enabled) { state.deliveryMethod = 'pickup'; throw new Error('Доставка временно недоступна. Выберите самовывоз.'); }
+    if (!preorder && state.deliveryMethod === 'delivery' && !state.deliveryAddress.trim()) { state.sending = false; renderCart(); return toast('Укажите адрес доставки', 'error'); }
+    const items = cartItems(mode).map(i => ({ id: i.id, variant: i.variant, qty: i.qty }));
+    const res = await api('/api/order', { method: 'POST', body: { items, preorder, delivery_method: preorder ? 'pickup' : state.deliveryMethod, address: !preorder && state.deliveryMethod === 'delivery' ? state.deliveryAddress.trim() : '', req_id: (state.reqId ||= Date.now().toString(36) + Math.random().toString(36).slice(2)) } });
+    state.reqId = null; if (preorder) state.preorderCart = {}; else state.cart = {}; saveCart(); loadProducts(); state.comment = ''; state.deliveryMethod = 'pickup'; state.deliveryAddress = ''; state.done = { id: res.order_id, order: res.order };
     sendToSeller(res.order);
     hap('success');
   } catch (e) {
@@ -1580,8 +1603,8 @@ function openDetail(id) {
   const s = sheet('detail');
   s.title.textContent = ''; s.actions.innerHTML = '';
   s.body.innerHTML = `<div class="d-gallery" id="dGallery"></div>
-    <div class="d-body">${p.category ? `<span class="d-cat">${esc(p.category)}</span>` : ''}<h2>${esc(p.name)}</h2>
-    <div class="d-price">${priceHTML(p)}</div>${p.stock === null ? '' : `<p>${stockText(p)}</p>`}<div id="opts"></div>${p.description ? `<p class="d-desc">${esc(p.description)}</p>` : ''}</div>`;
+    <div class="d-body">${p.category ? `<span class="d-cat ${p.category === 'Под заказ' ? 'preorder-cat' : ''}">${esc(p.category)}</span>` : ''}<h2>${esc(p.name)}</h2>
+    <div class="d-price">${priceHTML(p)}</div>${p.category === 'Под заказ' || p.stock === null ? '' : `<p>${stockText(p)}</p>`}<div id="opts"></div>${p.description ? `<p class="d-desc">${esc(p.description)}</p>` : ''}</div>`;
   s.body.scrollTop = 0;
   renderDetailGallery(p); renderOptions(p); openSheet('detail');
 }
@@ -1589,11 +1612,12 @@ function renderOptions(p = state.products.find(x => x.id === detailId)) {
   if (!p) return;
   const list = p.variants.length ? p.variants : [{ n: '', q: p.stock }];
   $('#opts').innerHTML = (p.variants.length ? `<b>${LABELS[p.category] || 'Вариант'}: можно выбрать несколько</b>` : '') + list.map(v => {
-    const key = `${p.id}|${v.n}`, n = state.cart[key] || 0;
-    return `<div class="opt ${n ? 'on' : ''}" data-key="${esc(key)}"><div>${esc(v.n || 'Количество')}<small>${v.q === null ? '' : v.q ? `осталось ${v.q} шт.` : 'нет в наличии'}</small></div>
+    const key = `${p.id}|${v.n}`, bag = cartFor(isPreorderProduct(p) ? 'preorder' : 'normal'), n = bag[key] || 0;
+    return `<div class="opt ${n ? 'on' : ''}" data-key="${esc(key)}"><div>${esc(v.n || 'Количество')}<small>${isPreorderProduct(p) ? 'доступно под заказ' : v.q === null ? '' : v.q ? `осталось ${v.q} шт.` : 'нет в наличии'}</small></div>
       <div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${n}</span><button data-act="inc" aria-label="Добавить ещё" ${n >= maxQty(key, p) ? 'disabled' : ''}>${I.plus}</button></div></div>`;
   }).join('');
-  sheet('detail').foot.innerHTML = `<button class="btn primary" data-act="tocart" ${cartCount() ? '' : 'disabled'}>Перейти в корзину · ${money(cartTotal())}</button>`;
+  const mode = isPreorderProduct(p) ? 'preorder' : 'normal';
+  sheet('detail').foot.innerHTML = `<button class="btn primary" data-act="tocart" ${cartCount(mode) ? '' : 'disabled'}>Перейти в ${mode === 'preorder' ? 'корзину под заказ' : 'корзину'} · ${money(cartTotal(mode))}</button>`;
 }
 
 /* ───── управление товарами ───── */
@@ -1761,7 +1785,7 @@ document.addEventListener('click', e => {
   }
   else if (act === 'snow-decor-toggle') setSnowDecorationsEnabled(!snowDecorationsEnabled);
   else if (act === 'tocart') { closeSheet('detail'); openCart(); }
-  else if (act === 'clear') { state.cart = {}; saveCart(); document.querySelectorAll('.card .ctl').forEach(el => { el.innerHTML = ctlHTML(+el.closest('.card').dataset.id); }); renderBar(); renderCart(); }
+  else if (act === 'clear') { if (state.activeCartMode === 'preorder') state.preorderCart = {}; else state.cart = {}; saveCart(); document.querySelectorAll('.card .ctl').forEach(el => { el.innerHTML = ctlHTML(+el.closest('.card').dataset.id); }); renderBar(); renderCart(); }
   else if (act === 'order') submitOrder();
   else if (act === 'send') sendToSeller(state.done?.order.id === +b.dataset.oid ? state.done.order : mine.find(o => o.id === +b.dataset.oid));
   else if (act === 'repeat') repeatOrder(+b.dataset.oid);
@@ -1791,7 +1815,8 @@ $('#chips').addEventListener('click', e => {
 });
 $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(gridSearchTimer); gridSearchTimer = setTimeout(renderGrid, 90); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#cartBar').addEventListener('click', () => { hap(); openCart(); });
+$('#cartBar').addEventListener('click', () => { hap(); openCart('normal'); });
+$('#preCartBar').addEventListener('click', () => { hap(); openCart('preorder'); });
 $('#adminBtn').addEventListener('click', () => { hap(); openAdmin(); });
 document.addEventListener('input', e => { if (e.target.id === 'note') state.comment = e.target.value; if (e.target.id === 'deliveryAddress') state.deliveryAddress = e.target.value; });
 document.addEventListener('change', async e => {
