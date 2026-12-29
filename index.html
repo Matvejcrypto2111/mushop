@@ -1125,9 +1125,9 @@ async function adminTab(tab) {
     }
     const d = await api(tab === 'users' ? '/api/admin/users?limit=100' : '/api/log');
     const rows = tab === 'users'
-      ? d.users.map(u => `<div class="line client-row"><b>${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Без имени')}</b><small>${u.username ? '@' + esc(u.username) : 'ID: ' + esc(u.user_id)}</small><button class="link client-open" data-act="open-client" data-username="${esc(u.username || '')}" data-userid="${esc(u.user_id)}">Открыть в Telegram ↗</button></div>`)
+      ? d.users.map(u => `<div class="line" role="button" tabindex="0" data-act="open-client" data-username="${esc(u.username || '')}" data-userid="${esc(u.user_id)}"><b>${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Без имени')}</b><small>${u.username ? '@' + esc(u.username) : 'ID: ' + esc(u.user_id)}</small></div>`)
       : d.map(r => `<div class="line"><b>${esc(r.text)}</b><small>${esc(r.ts)} · ${esc(r.who)}</small></div>`);
-    s.body.innerHTML = adminSettingsHTML() + adminTabs(tab) + (tab === 'users' ? `<p class="hint">Всего: ${d.total}</p>` : '<p class="hint">Последние 100 действий, время московское. Полный файл скачивается в чате бота.</p>') + (rows.join('') || '<p class="hint">Пока пусто</p>');
+    s.body.innerHTML = (tab === 'users' ? '' : adminSettingsHTML()) + adminTabs(tab) + (tab === 'users' ? `<p class="hint">Всего: ${d.total}</p>` : '<p class="hint">Последние 100 действий, время московское. Полный файл скачивается в чате бота.</p>') + (rows.join('') || '<p class="hint">Пока пусто</p>');
   } catch (e) { toast(e.message, 'error'); }
 }
 const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packing: 'Собирается', sent: 'Отправлен', done: 'Завершён', cancelled: 'Отменён' };
