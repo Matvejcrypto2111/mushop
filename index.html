@@ -261,7 +261,7 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em
 body.ny{background:transparent;isolation:auto}body.ny #snow{display:block}
 html{background:var(--bg)}
 body.ny .channel{border-color:#ffd166;box-shadow:0 0 18px rgba(255,77,94,.35)}
-body.ny .channel::before{content:"🎄";font-size:26px}
+/* Ёлочка уже есть в карточке канала — дополнительный значок не нужен. */
 body.ny .card{border:1px solid rgba(255,209,102,.35)}
 body.ny .buy,body.ny .btn.primary{background:linear-gradient(120deg,#e5344b,#b3123f);color:#fff;box-shadow:0 0 16px rgba(229,52,75,.4)}
 body.ny .price{color:#ffd166}
@@ -571,13 +571,13 @@ body{padding-bottom:92px}
 
 /* ───── Welcome + channel compact paired cards ───── */
 .welcome-row{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:9px;margin:7px 16px 10px;align-items:stretch}
-.welcome-row .hello{min-width:0;min-height:88px;height:100%;margin:0;padding:10px 10px;gap:7px;border-radius:17px}
+.welcome-row .hello{min-width:0;min-height:70px;height:100%;margin:0;padding:8px 10px;gap:7px;border-radius:16px}
 .welcome-row .hello-mark{width:6px;height:6px}
 .welcome-row .hello-copy{gap:4px}
 .welcome-row .hello-main{font-size:clamp(15px,4.1vw,18px);overflow-wrap:anywhere}
 .welcome-row .hello-sub{font-size:11px;line-height:1.3}
 .welcome-row .hello-emoji{font-size:23px}
-.welcome-row .channel{min-width:0;min-height:88px;height:100%;margin:0;padding:10px 11px;gap:7px;justify-content:flex-start;border-radius:17px;transition:transform .18s ease,box-shadow .18s ease}
+.welcome-row .channel{min-width:0;min-height:70px;height:100%;margin:0;padding:8px 10px;gap:7px;justify-content:flex-start;border-radius:16px;transition:transform .18s ease,box-shadow .18s ease}
 .welcome-row .channel:active{transform:scale(.975)}
 .welcome-row .channel-icon{flex:none;font-size:23px;filter:drop-shadow(0 0 7px rgba(192,132,252,.35))}
 .welcome-row .channel-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
@@ -627,7 +627,7 @@ body.ny .chip.on{border-color:rgba(255,209,102,.75)}
     </div>
     <a class="channel" id="channel" href="https://t.me/ertil_shop" aria-label="Открыть Telegram-канал NICEshp">
       <span class="channel-icon" aria-hidden="true">🎄</span>
-      <span class="channel-copy"><strong>Наш Telegram-канал</strong><small>Новинки и поступления</small></span>
+      <span class="channel-copy"><strong>Telegram-канал</strong><small>Новинки и поступления</small></span>
     </a>
   </div>
   <main class="grid" id="grid"></main>
