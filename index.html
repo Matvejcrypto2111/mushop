@@ -1547,6 +1547,69 @@ body.ny #shopName .winter-logo{
 body.ny #shopName .regular-logo{display:none}
 body.ny #shopName .winter-logo{display:block}
 @media(max-width:390px){#shopName .regular-logo{width:clamp(138px,39vw,165px)}}
+
+/* NICEshp — restrained violet cyberpunk palette (standard mode only) */
+body:not(.ny){
+  --bg:#0b0914;
+  --bg-blur:rgba(11,9,20,.9);
+  --surface:#171326;
+  --surface-2:#211a35;
+  --text:#f4efff;
+  --muted:#aaa0c2;
+  --line:rgba(164,126,255,.19);
+  --accent:#9b70ff;
+  --accent-ink:#fff;
+  --accent-soft:rgba(155,112,255,.16);
+  --accent-glow:rgba(155,112,255,.34);
+}
+body:not(.ny) .card{
+  border-color:rgba(164,126,255,.16);
+  box-shadow:0 5px 18px rgba(0,0,0,.2),0 0 12px rgba(130,87,220,.09);
+}
+body:not(.ny) .chip.on{
+  background:linear-gradient(180deg,rgba(169,130,255,.2),rgba(123,83,205,.1));
+  border-color:rgba(183,151,255,.72);
+  box-shadow:0 0 9px rgba(155,112,255,.22),inset 0 0 12px rgba(155,112,255,.1);
+}
+body:not(.ny) .buy,
+body:not(.ny) .btn.primary{
+  background:linear-gradient(115deg,#7950d8,#9b70ff 58%,#b18cff);
+  color:#fff;
+  box-shadow:0 5px 18px rgba(132,88,225,.22),0 0 12px rgba(155,112,255,.16);
+}
+body:not(.ny) .price{
+  color:#c5aaff;
+  text-shadow:0 0 10px rgba(155,112,255,.24);
+}
+body:not(.ny) .cat{color:#b99bff}
+body:not(.ny) .channel{
+  border-color:rgba(171,137,255,.58);
+  box-shadow:0 0 12px rgba(139,99,225,.19),0 0 25px rgba(139,99,225,.08);
+}
+body:not(.ny) .hello{
+  border-color:rgba(164,126,255,.22);
+  background:linear-gradient(110deg,rgba(139,99,225,.15),rgba(23,19,38,.52));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 5px 18px rgba(89,60,145,.1);
+}
+body:not(.ny) .hello-mark{
+  background:#b99bff;
+  box-shadow:0 0 9px rgba(171,137,255,.62),0 0 17px rgba(155,112,255,.34);
+}
+body:not(.ny) .tabs button.on{
+  background:linear-gradient(120deg,#7950d8,#9b70ff);
+  color:#fff;
+}
+body:not(.ny) .search:focus-within,
+body:not(.ny) .field input:focus,
+body:not(.ny) .field textarea:focus{
+  border-color:rgba(183,151,255,.68);
+  box-shadow:0 0 0 3px rgba(155,112,255,.1);
+}
+body:not(.ny) .tools>*,
+body:not(.ny) .order,
+body:not(.ny) .stats div{
+  border-color:rgba(164,126,255,.15);
+}
 </style>
 </head>
 <body>
