@@ -1178,7 +1178,7 @@ async function adminTab(tab) {
 }
 const STATUSES = { new: 'Новый', confirmed: 'Подтверждён', packing: 'Собирается', sent: 'Отправлен', done: 'Завершён', cancelled: 'Отменён' };
 const orderHTML = (o, admin) => `<div class="order"><b>#${o.id} · ${money(o.total)}</b><small>${new Date(o.created_at * 1000).toLocaleString('ru-RU')}${admin ? ` · ${esc(o.buyer)}${o.username ? ' @' + esc(o.username) : ''}` : ''}</small>
-  <small>Получение: ${o.delivery_method === 'delivery' ? '🚚 Доставка' : '🏃 Самовывоз'}${o.delivery_method === 'delivery' && o.address ? ' · ' + esc(o.address) : ''}</small>
+  <small>Получение: ${o.is_preorder ? '✦ Под заказ' : o.delivery_method === 'delivery' ? '🚚 Доставка' : '🏃 Самовывоз'}${!o.is_preorder && o.delivery_method === 'delivery' && o.address ? ' · ' + esc(o.address) : ''}</small>
   ${o.delivery_method === 'delivery' && Number(o.delivery_fee) > 0 ? `<small>Доставка: ${money(o.delivery_fee)}</small>` : ''}
   ${o.is_preorder ? '<small>✦ Отдельный заказ под заказ</small>' : ''}${o.items.map(i => `<div>${esc(i.name)} × ${i.qty}</div>`).join('')}${o.comment ? `<small>💬 ${esc(o.comment)}</small>` : ''}
   ${admin ? `<select data-order="${o.id}" ${o.status === 'cancelled' ? 'disabled' : ''}>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select><label><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''}> Оплачен</label>`
@@ -1263,8 +1263,8 @@ const qty = id => { const p = state.products.find(x => x.id === id), bag = cartF
 const cartItems = (mode = state.activeCartMode) => Object.entries(cartFor(mode)).flatMap(([key, n]) => { const p = state.products.find(x => x.id === keyId(key)); return p ? [{ ...p, key, variant: keyVar(key), qty: n }] : []; });
 const cartCount = (mode = state.activeCartMode) => cartItems(mode).reduce((s, i) => s + i.qty, 0);
 const cartTotal = (mode = state.activeCartMode) => cartItems(mode).reduce((s, i) => s + i.qty * i.price, 0);
-const cartDeliveryFee = () => state.activeCartMode === 'normal' && state.deliveryMethod === 'delivery' ? Math.max(0, Number(state.cfg.delivery_fee) || 0) : 0;
-const checkoutTotal = (mode = state.activeCartMode) => cartTotal(mode) + (mode === 'normal' ? cartDeliveryFee() : 0);
+const cartDeliveryFee = (mode = 'normal') => mode === 'normal' && state.deliveryMethod === 'delivery' ? Math.max(0, Number(state.cfg.delivery_fee) || 0) : 0;
+const checkoutTotal = (mode = state.activeCartMode) => cartTotal(mode) + cartDeliveryFee(mode);
 
 function hap(kind = 'light') {
   try {
