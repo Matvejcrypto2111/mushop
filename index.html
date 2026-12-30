@@ -898,12 +898,12 @@ body.ny.snow-decorations .icon-btn::after{left:6px;right:6px;top:0;height:4px}
 /* Random snow gathered along selected product-card edges */
 body.ny.snow-decorations .card.snow-dusted::after{
   content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:.82;
-  background:radial-gradient(ellipse 17px 5px at 8% 0%,rgba(255,255,255,.92) 0 42%,transparent 100%),radial-gradient(ellipse 23px 4px at 52% 0%,rgba(244,237,255,.78) 0 38%,transparent 100%),radial-gradient(ellipse 13px 6px at 96% 4%,rgba(255,255,255,.88) 0 42%,transparent 100%),radial-gradient(ellipse 5px 15px at 100% 35%,rgba(244,237,255,.7) 0 38%,transparent 100%),radial-gradient(ellipse 6px 18px at 0% 82%,rgba(255,255,255,.68) 0 36%,transparent 100%),radial-gradient(ellipse 18px 5px at 78% 100%,rgba(244,237,255,.72) 0 38%,transparent 100%);
+  background:radial-gradient(ellipse 17px 5px at var(--snow-p1,8% 0%),rgba(255,255,255,.92) 0 42%,transparent 100%),radial-gradient(ellipse 23px 4px at var(--snow-p2,52% 0%),rgba(244,237,255,.78) 0 38%,transparent 100%),radial-gradient(ellipse 13px 6px at var(--snow-p3,96% 4%),rgba(255,255,255,.88) 0 42%,transparent 100%),radial-gradient(ellipse 5px 15px at var(--snow-p4,100% 35%),rgba(244,237,255,.7) 0 38%,transparent 100%),radial-gradient(ellipse 6px 18px at var(--snow-p5,0% 82%),rgba(255,255,255,.68) 0 36%,transparent 100%),radial-gradient(ellipse 18px 5px at var(--snow-p6,78% 100%),rgba(244,237,255,.72) 0 38%,transparent 100%);
   filter:drop-shadow(0 1px 2px rgba(255,255,255,.28));
 }
 body.ny.snow-decorations .card.snow-heavy::after{
   opacity:.98;
-  background:radial-gradient(ellipse 25px 7px at 7% 0%,rgba(255,255,255,.98) 0 42%,transparent 100%),radial-gradient(ellipse 30px 6px at 38% 0%,rgba(244,237,255,.88) 0 40%,transparent 100%),radial-gradient(ellipse 23px 7px at 77% 0%,rgba(255,255,255,.94) 0 42%,transparent 100%),radial-gradient(ellipse 16px 7px at 98% 8%,rgba(255,255,255,.9) 0 42%,transparent 100%),radial-gradient(ellipse 7px 25px at 100% 38%,rgba(244,237,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 7px 28px at 0% 76%,rgba(255,255,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 27px 7px at 20% 100%,rgba(244,237,255,.82) 0 40%,transparent 100%),radial-gradient(ellipse 24px 6px at 82% 100%,rgba(255,255,255,.88) 0 40%,transparent 100%);
+  background:radial-gradient(ellipse 25px 7px at var(--snow-p1,7% 0%),rgba(255,255,255,.98) 0 42%,transparent 100%),radial-gradient(ellipse 30px 6px at var(--snow-p2,38% 0%),rgba(244,237,255,.88) 0 40%,transparent 100%),radial-gradient(ellipse 23px 7px at var(--snow-p3,77% 0%),rgba(255,255,255,.94) 0 42%,transparent 100%),radial-gradient(ellipse 16px 7px at var(--snow-p4,98% 8%),rgba(255,255,255,.9) 0 42%,transparent 100%),radial-gradient(ellipse 7px 25px at var(--snow-p5,100% 38%),rgba(244,237,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 7px 28px at var(--snow-p6,0% 76%),rgba(255,255,255,.82) 0 38%,transparent 100%),radial-gradient(ellipse 27px 7px at var(--snow-p7,20% 100%),rgba(244,237,255,.82) 0 40%,transparent 100%),radial-gradient(ellipse 24px 6px at var(--snow-p8,82% 100%),rgba(255,255,255,.88) 0 40%,transparent 100%);
   filter:drop-shadow(0 1px 3px rgba(255,255,255,.38));
 }
 /* Liquid-glass category selection: soft merge, swell and settle */
@@ -2663,7 +2663,21 @@ function updateSnowOnCards() {
     const selected = Math.random() < coverage;
     card.classList.toggle('snow-dusted', selected);
     card.classList.toggle('snow-heavy', selected && snowIntensity >= 85);
-    if (selected) dusted++;
+    if (selected) {
+      // Give every listing its own natural, slightly irregular snow pattern.
+      const edgeX = (min, max) => (min + Math.random() * (max - min)).toFixed(1) + '%';
+      const edgeY = (min, max) => (min + Math.random() * (max - min)).toFixed(1) + '%';
+      const positions = [
+        edgeX(3,18)+' '+edgeY(0,7), edgeX(30,62)+' '+edgeY(0,6),
+        edgeX(78,98)+' '+edgeY(0,9), edgeX(94,100)+' '+edgeY(20,52),
+        edgeX(0,6)+' '+edgeY(55,92), edgeX(62,90)+' '+edgeY(94,100),
+        edgeX(12,38)+' '+edgeY(94,100), edgeX(40,70)+' '+edgeY(0,5)
+      ];
+      positions.forEach((position, index) => card.style.setProperty('--snow-p'+(index+1), position));
+      dusted++;
+    } else {
+      for (let i=1;i<=8;i++) card.style.removeProperty('--snow-p'+i);
+    }
   });
   if (!dusted && snowIntensity >= 20) {
     const card = cards[Math.floor(Math.random() * cards.length)];
