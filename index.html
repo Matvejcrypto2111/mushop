@@ -1658,6 +1658,18 @@ html body:not(.ny) #grid .preorder-card .buy:not(:disabled){background:linear-gr
 html body:not(.ny) .cart-e{display:inline-block;width:18px;height:18px;margin-right:4px;vertical-align:-3px;font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%203h3l2.500%2012h11l2.500-9H6%27/%3E%3Ccircle%20cx%3D%279%27%20cy%3D%2720%27%20r%3D%271.500%27/%3E%3Ccircle%20cx%3D%2718%27%20cy%3D%2720%27%20r%3D%271.500%27/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 html body:not(.ny) #grid .buy{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px}
 html body:not(.ny) #grid .cart-e{flex:none;margin:0}
+
+
+/* Standard logo — refined alignment without cropping the artwork */
+html body:not(.ny) .top-row{align-items:center;gap:12px}
+html body:not(.ny) #shopName{display:flex;align-items:center;min-height:62px;line-height:0;overflow:visible}
+html body:not(.ny) #shopName .regular-logo{
+  display:block;width:184px;height:62px;max-width:calc(100vw - 88px);
+  object-fit:contain;object-position:left center;
+  transform:translateY(-1px);
+  filter:drop-shadow(0 3px 8px rgba(155,112,255,.16));
+}
+@media(min-width:620px){html body:not(.ny) #shopName .regular-logo{width:184px;max-width:100%}}
 </style>
 </head>
 <body>
