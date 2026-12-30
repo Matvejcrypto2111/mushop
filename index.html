@@ -1711,14 +1711,16 @@ html body:not(.ny) #chips .chip-lens.is-flowing{
 }
 
  
-/* NICEshp: restore ambient neon background in standard mode */
+/* NICEshp: restore ambient neon background and remove the bottom seam (standard mode) */
 html body:not(.ny){
-  background:
+  background-color:#0b0914!important;
+  background-image:
     radial-gradient(92% 48% at 0% 0%,rgba(151,82,255,.23),transparent 72%),
-    radial-gradient(78% 44% at 100% 34%,rgba(91,75,210,.16),transparent 72%),
-    radial-gradient(72% 42% at 52% 100%,rgba(190,75,205,.10),transparent 76%),
-    var(--bg)!important;
+    radial-gradient(78% 44% at 100% 34%,rgba(91,75,210,.16),transparent 72%)!important;
   background-attachment:fixed!important;
+}
+html body:not(.ny) #app{
+  background:transparent!important;
 }
 </style>
 </head>
