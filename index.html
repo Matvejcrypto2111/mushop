@@ -2109,7 +2109,7 @@ function renderChips() {
   for (const p of state.products) {
     if ((p.stock !== 0 || p.category === 'Под заказ') && p.category) availableCategories.add(p.category);
   }
-  const cats = CATEGORIES.filter(c => availableCategories.has(c));
+  const cats = [...new Set([...CATEGORIES, ...availableCategories])].filter(c => availableCategories.has(c));
   const box = $('#chips');
   if (cats.length < 1) { box.hidden = true; return; }
   if (state.cat && !cats.includes(state.cat)) state.cat = '';
