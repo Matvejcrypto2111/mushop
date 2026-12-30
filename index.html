@@ -2791,3 +2791,14 @@ html body:not(.ny) #chips .chip-lens.is-flowing{
   border-color:rgba(220,194,255,.40)!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.32),0 4px 16px rgba(145,91,220,.20),0 0 20px rgba(155,112,255,.15)!important;
 }
+
+ 
+/* NICEshp: restore ambient neon background in standard mode */
+html body:not(.ny){
+  background:
+    radial-gradient(92% 48% at 0% 0%,rgba(151,82,255,.23),transparent 72%),
+    radial-gradient(78% 44% at 100% 34%,rgba(91,75,210,.16),transparent 72%),
+    radial-gradient(72% 42% at 52% 100%,rgba(190,75,205,.10),transparent 76%),
+    var(--bg)!important;
+  background-attachment:fixed!important;
+}
