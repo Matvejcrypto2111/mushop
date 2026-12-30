@@ -1928,11 +1928,15 @@ const PREORDER_SUBCATEGORIES = ['Одноразки', 'Жидкости', 'POD-�
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
 function maxQty(key, p = state.products.find(x => x.id === keyId(key))) {
   if (!p) return 0;
-  if (isPreorderProduct(p)) return 99;
+  if (isPreorderProduct(p)) {
+    const v = p.variants.length ? p.variants.find(v => v.n === keyVar(key)) : null;
+    const left = v ? v.q : p.stock;
+    return left == null ? 999999 : Math.min(999999, left);
+  }
   const left = p.variants.length ? p.variants.find(v => v.n === keyVar(key))?.q ?? 0 : p.stock ?? 99;
   return Math.min(99, left);
 }
-const flvHTML = p => p.variants.some(v => v.q) ? `<div class="flv">${p.variants.filter(v => v.q).map(v => `<span>${esc(v.n)}</span>`).join('')}</div>` : '';
+const flvHTML = p => (isPreorderProduct(p) ? p.variants.some(v => v.q === null || v.q > 0) : p.variants.some(v => v.q)) ? `<div class="flv">${p.variants.filter(v => isPreorderProduct(p) ? v.q === null || v.q > 0 : v.q).map(v => `<span>${esc(v.n)}</span>`).join('')}</div>` : '';
 const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В наличии: ${p.stock}`;
 
 const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ', 'Электронные одноразовые сигареты', 'Снюс', 'Ватки', 'Жевательный табак', 'Табак для кальяна', 'Угли для кальяна', 'PODсистемы', 'Под заказ'];
@@ -2405,7 +2409,7 @@ function renderOptions(p = state.products.find(x => x.id === detailId)) {
   const list = p.variants.length ? p.variants : [{ n: '', q: p.stock }];
   $('#opts').innerHTML = (p.variants.length ? `<b>${LABELS[p.category] || 'Вариант'}: можно выбрать несколько</b>` : '') + list.map(v => {
     const key = `${p.id}|${v.n}`, bag = cartFor(isPreorderProduct(p) ? 'preorder' : 'normal'), n = bag[key] || 0;
-    return `<div class="opt ${n ? 'on' : ''}" data-key="${esc(key)}"><div>${esc(v.n || 'Количество')}<small>${isPreorderProduct(p) ? 'доступно под заказ' : v.q === null ? '' : v.q ? `осталось ${v.q} шт.` : 'нет в наличии'}</small></div>
+    return `<div class="opt ${n ? 'on' : ''}" data-key="${esc(key)}"><div>${esc(v.n || 'Количество')}<small>${isPreorderProduct(p) ? (v.q === null ? 'без ограничений' : v.q ? `осталось ${v.q} шт.` : 'нет в наличии') : v.q === null ? '' : v.q ? `осталось ${v.q} шт.` : 'нет в наличии'}</small></div>
       <div class="stepper sm"><button data-act="dec" aria-label="Убрать один">${I.minus}</button><span>${n}</span><button data-act="inc" aria-label="Добавить ещё" ${n >= maxQty(key, p) ? 'disabled' : ''}>${I.plus}</button></div></div>`;
   }).join('');
   const mode = isPreorderProduct(p) ? 'preorder' : 'normal';
