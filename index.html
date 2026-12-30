@@ -1672,6 +1672,54 @@ html body:not(.ny) #shopName .regular-logo{
   filter:drop-shadow(0 3px 8px rgba(155,112,255,.16));
 }
 @media(min-width:620px){html body:not(.ny) #shopName .regular-logo{width:184px;max-width:100%}}
+/* NICEshp: restore regular-mode liquid glass category lens */
+html body:not(.ny) #chips{isolation:isolate}
+html body:not(.ny) #chips .chip{
+  position:relative;z-index:1;
+  background:rgba(255,255,255,.025)!important;
+  border:1px solid rgba(190,165,235,.10)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+  color:rgba(224,214,245,.78)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.25)!important;
+  backdrop-filter:blur(10px) saturate(1.25)!important;
+  transition:color .34s ease,background .34s ease,border-color .34s ease!important;
+}
+html body:not(.ny) #chips .chip.on{
+  background:transparent!important;
+  border-color:transparent!important;
+  color:#fff!important;
+  box-shadow:none!important;
+}
+html body:not(.ny) #chips .chip-lens{
+  display:block!important;z-index:0!important;
+  border:1px solid rgba(207,177,255,.30)!important;
+  background:linear-gradient(120deg,rgba(132,82,220,.32),rgba(174,100,225,.23) 58%,rgba(215,111,210,.20))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
+  backdrop-filter:blur(18px) saturate(180%)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.26),inset 0 -1px 1px rgba(38,18,65,.16),0 3px 14px rgba(145,91,220,.17),0 0 18px rgba(155,112,255,.12)!important;
+}
+html body:not(.ny) #chips .chip-lens::before{
+  opacity:.9!important;
+  background:radial-gradient(ellipse at 28% 0%,rgba(255,255,255,.26),transparent 62%)!important;
+}
+html body:not(.ny) #chips .chip-lens::after{
+  opacity:.48!important;filter:blur(12px)!important;
+}
+html body:not(.ny) #chips .chip-lens.is-flowing{
+  border-color:rgba(220,194,255,.40)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.32),0 4px 16px rgba(145,91,220,.20),0 0 20px rgba(155,112,255,.15)!important;
+}
+
+ 
+/* NICEshp: restore ambient neon background in standard mode */
+html body:not(.ny){
+  background:
+    radial-gradient(92% 48% at 0% 0%,rgba(151,82,255,.23),transparent 72%),
+    radial-gradient(78% 44% at 100% 34%,rgba(91,75,210,.16),transparent 72%),
+    radial-gradient(72% 42% at 52% 100%,rgba(190,75,205,.10),transparent 76%),
+    var(--bg)!important;
+  background-attachment:fixed!important;
+}
 </style>
 </head>
 <body>
@@ -2752,53 +2800,3 @@ init();
 </script>
 </body>
 </html>
-
- 
-/* NICEshp: restore regular-mode liquid glass category lens */
-html body:not(.ny) #chips{isolation:isolate}
-html body:not(.ny) #chips .chip{
-  position:relative;z-index:1;
-  background:rgba(255,255,255,.025)!important;
-  border:1px solid rgba(190,165,235,.10)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
-  color:rgba(224,214,245,.78)!important;
-  -webkit-backdrop-filter:blur(10px) saturate(1.25)!important;
-  backdrop-filter:blur(10px) saturate(1.25)!important;
-  transition:color .34s ease,background .34s ease,border-color .34s ease!important;
-}
-html body:not(.ny) #chips .chip.on{
-  background:transparent!important;
-  border-color:transparent!important;
-  color:#fff!important;
-  box-shadow:none!important;
-}
-html body:not(.ny) #chips .chip-lens{
-  display:block!important;z-index:0!important;
-  border:1px solid rgba(207,177,255,.30)!important;
-  background:linear-gradient(120deg,rgba(132,82,220,.32),rgba(174,100,225,.23) 58%,rgba(215,111,210,.20))!important;
-  -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
-  backdrop-filter:blur(18px) saturate(180%)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.26),inset 0 -1px 1px rgba(38,18,65,.16),0 3px 14px rgba(145,91,220,.17),0 0 18px rgba(155,112,255,.12)!important;
-}
-html body:not(.ny) #chips .chip-lens::before{
-  opacity:.9!important;
-  background:radial-gradient(ellipse at 28% 0%,rgba(255,255,255,.26),transparent 62%)!important;
-}
-html body:not(.ny) #chips .chip-lens::after{
-  opacity:.48!important;filter:blur(12px)!important;
-}
-html body:not(.ny) #chips .chip-lens.is-flowing{
-  border-color:rgba(220,194,255,.40)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.32),0 4px 16px rgba(145,91,220,.20),0 0 20px rgba(155,112,255,.15)!important;
-}
-
- 
-/* NICEshp: restore ambient neon background in standard mode */
-html body:not(.ny){
-  background:
-    radial-gradient(92% 48% at 0% 0%,rgba(151,82,255,.23),transparent 72%),
-    radial-gradient(78% 44% at 100% 34%,rgba(91,75,210,.16),transparent 72%),
-    radial-gradient(72% 42% at 52% 100%,rgba(190,75,205,.10),transparent 76%),
-    var(--bg)!important;
-  background-attachment:fixed!important;
-}
