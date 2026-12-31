@@ -1923,7 +1923,7 @@ function sendToSeller(o) {
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
 }
 const unpack = p => { const paths = p.photos?.length ? p.photos : (p.photo ? [p.photo] : []); const photos = paths.map(x => x.startsWith('http') ? x : API_URL + x); return { ...p, photos, photo: photos[0] || null, variants: p.variants || [], subcategory: p.subcategory || '', searchText: (String(p.name || '') + ' ' + String(p.description || '') + ' ' + String(p.subcategory || '')).toLowerCase() }; };
-const LABELS = { 'Жидкости': 'Вкус', 'Испарители': 'Сопротивление, Ω', 'Снюс/луп': 'Вкус', 'POD-системы': 'Цвет', 'Одноразки': 'Вкус', 'Никобустеры': 'Крепость, мг/%', 'Баки': 'Объём', 'АКБ': 'Цвет', 'Электронные одноразовые сигареты': 'Вкус', 'Снюс': 'Вкус', 'Ватки': 'Тип / количество', 'Жевательный табак': 'Вкус', 'Табак для кальяна': 'Вкус', 'Угли для кальяна': 'Вес / количество', 'PODсистемы': 'Цвет' };
+const LABELS = { 'POD-системы': 'Цвет', 'Жидкости': 'Вкус', 'Снюс': 'Вкус', 'Ватки': 'Тип', 'Одноразки': 'Вкус', 'Жевательный табак': 'Вкус', 'Табак для кальяна': 'Вкус', 'Угли для кальяна': 'Количество', 'Ватки': 'Тип / количество', 'Жевательный табак': 'Вкус', 'Табак для кальяна': 'Вкус', 'Угли для кальяна': 'Вес / количество', 'PODсистемы': 'Цвет' };
 const PREORDER_SUBCATEGORIES = ['Одноразки', 'Жидкости', 'POD-системы и картриджи', 'Испарители и комплектующие', 'Снюс и жевательный табак', 'Кальянная продукция', 'Аксессуары', 'Другое'];
 const keyId = k => +k.split('|')[0], keyVar = k => k.slice(k.indexOf('|') + 1);
 function maxQty(key, p = state.products.find(x => x.id === keyId(key))) {
@@ -1939,7 +1939,7 @@ function maxQty(key, p = state.products.find(x => x.id === keyId(key))) {
 const flvHTML = p => (isPreorderProduct(p) ? p.variants.some(v => v.q === null || v.q > 0) : p.variants.some(v => v.q)) ? `<div class="flv">${p.variants.filter(v => isPreorderProduct(p) ? v.q === null || v.q > 0 : v.q).map(v => `<span>${esc(v.n)}</span>`).join('')}</div>` : '';
 const stockText = p => p.stock === 0 ? 'Нет в наличии' : `В наличии: ${p.stock}`;
 
-const CATEGORIES = ['Жидкости', 'Испарители', 'Снюс/луп', 'POD-системы', 'Одноразки', 'Никобустеры', 'Баки', 'АКБ', 'Электронные одноразовые сигареты', 'Снюс', 'Ватки', 'Жевательный табак', 'Табак для кальяна', 'Угли для кальяна', 'PODсистемы', 'Под заказ'];
+const CATEGORIES = ['POD-системы', 'Жидкости', 'Снюс', 'Ватки', 'Одноразки', 'Жевательный табак', 'Табак для кальяна', 'Угли для кальяна', 'Под заказ'];
 
 const state = {
   cfg: { shop_name: 'NICEshp', currency: '₽', is_admin: false, can_order: true, delivery_enabled: true, delivery_fee: 150 },
